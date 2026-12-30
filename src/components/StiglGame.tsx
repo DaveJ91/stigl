@@ -718,27 +718,25 @@ export default function StiglGame() {
       )}
 
       {/* Top Heinrich Berann Parchment & Alpine Navy Header */}
-      <header className="sticky top-0 z-40 bg-[#FFFDF8]/94 backdrop-blur-md border-b border-[#D8CCB6]">
-        <div className="max-w-3xl mx-auto px-3 sm:px-4 h-15 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-40 bg-[#FFFDF8]/95 backdrop-blur-md border-b border-[#D8CCB6]">
+        <div className="max-w-3xl mx-auto px-3 sm:px-4 h-[68px] sm:h-[74px] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => {
               setCustomPuzzle(null);
               setPhase("landing");
             }}
-            className="flex items-center gap-2.5 cursor-pointer group min-w-0"
+            className="flex items-center gap-2.5 cursor-pointer group min-w-0 py-1"
+            aria-label="Stigl Home"
           >
-            <StiglLogo size={38} />
-            <div className="text-left min-w-0">
+            <StiglLogo className="h-[54px] sm:h-[62px]" />
+            <div className="text-left min-w-0 flex flex-col justify-center gap-0.5">
               <div className="flex items-center gap-1.5">
-                <span className="font-bavaria-crest text-2xl tracking-wide text-[#153B5E] leading-none">
-                  Stigl
-                </span>
-                <span className="font-mono-num text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-[#F2EBD9] text-[#9A562E] border border-[#D8CCB6]">
+                <span className="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F2EBD9] text-[#9A562E] border border-[#C8B99D]">
                   {puzzle.isRandomMix ? "🎲 Mix" : `#${puzzle.dayNumber}`}
                 </span>
               </div>
-              <div className="text-[11px] text-[#5D6B78] leading-tight hidden sm:block truncate">
+              <div className="text-[11px] font-serif-display text-[#5D6B78] leading-tight hidden sm:block truncate">
                 {ui.tagline}
               </div>
             </div>
