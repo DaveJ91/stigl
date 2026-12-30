@@ -483,7 +483,7 @@ export const WEEK3_PUZZLES: DailyPuzzle[] = [
         prompt: "Was siehst du auf einem echten bayerischen Bauernhof oder auf einer Alm?",
         promptEn: "Something you spot on a Bavarian farm or Alpine meadow (Alm)",
         funFact: "Rund 40 % aller deutschen Milchbauernhöfe liegen in Bayern — vor allem im Allgäu und im oberbayerischen Alpenvorland.",
-        funFactEn: "Around 40% of all German dairy farms are located in Bavaria — concentrated especially in the Allgäu and Upper Bavarian foothills.",
+        funFactEn: "Around 40% of all German dairy farms are located in Bayern — concentrated especially in the Allgäu and the Oberbayern foothills.",
         answers: [
           { label: "Kuh", aliases: ["Kühe", "Cow", "Cows"], tier: 1 },
           { label: "Traktor", aliases: ["Bulldog", "Tractor"], tier: 1 },
@@ -564,7 +564,7 @@ export const WEEK3_PUZZLES: DailyPuzzle[] = [
         prompt: "Wohin ging früher der klassische Sonntagsausflug mit Eltern oder Großeltern?",
         promptEn: "A classic Bavarian Sunday family outing with parents or grandparents",
         funFact: "Der „Heilige Berg“ in Andechs ist seit Jahrhunderten Wallfahrtsziel — und heute wohl der einzige Wallfahrtsort, bei dem der Doppelbock fast genauso berühmt ist wie die Kirche.",
-        funFactEn: "Andechs Abbey has been a pilgrimage site for centuries — and today its Doppelbock beer is nearly as famous as its baroque church.",
+        funFactEn: "Kloster Andechs has been a pilgrimage site for centuries — and today its Doppelbock beer is nearly as famous as its baroque church.",
         answers: [
           { label: "Kloster Andechs", aliases: ["Andechs"], tier: 1 },
           { label: "Tierpark Hellabrunn", aliases: ["Hellabrunn", "Zoo"], tier: 1 },
@@ -698,7 +698,7 @@ export const WEEK3_PUZZLES: DailyPuzzle[] = [
         id: "d17-q3",
         category: "Typisch Bayern-Alltag",
         prompt: "Was ist eine typische Ausrede fürs Zuspätkommen in München oder Oberbayern?",
-        promptEn: "A classic excuse for running late in Munich or Upper Bavaria",
+        promptEn: "A classic excuse for running late in München or Oberbayern",
         funFact: "Rund um München kennen Pendler den „Mittleren Ring“ im Berufsverkehr nur zu gut — besonders rund um den Luise-Kiesselbach-Tunnel und den Effnerplatz.",
         funFactEn: "Munich commuters know the Mittlerer Ring rush hour all too well — especially around the tunnels and Effnerplatz.",
         answers: [
@@ -965,7 +965,7 @@ export const WEEK3_PUZZLES: DailyPuzzle[] = [
         id: "d18-q3",
         category: "Sport, Berge & Vereine",
         prompt: "Was siehst oder triffst du auf einer bayerischen oder Tiroler Skipiste?",
-        promptEn: "Something you spot on a Bavarian or Tyrolean ski slope",
+        promptEn: "Something you spot on a Bayern or Tirol ski slope",
         funFact: "Die erste Gondelbahn Bayerns war die Predigtstuhlbahn in Bad Reichenhall (1928) — sie ist heute die älteste im Original erhaltene Großkabinenseilbahn der Welt.",
         funFactEn: "Bad Reichenhall's Predigtstuhlbahn (1928) is the oldest continuously operating original large-cabin cable car in the world.",
         answers: [
@@ -1104,7 +1104,7 @@ export const WEEK3_PUZZLES: DailyPuzzle[] = [
         prompt: "Was steht oder liegt typischerweise in einem bayerischen Garten oder auf dem Balkon?",
         promptEn: "Something you typically find in a Bavarian garden or on a balcony",
         funFact: "Balkon-Geranien gehören im Alpenraum seit über 150 Jahren zum Ortsbild — viele oberbayerische Gemeinden prämieren noch heute die schönsten Blumenschmuck-Häuser.",
-        funFactEn: "Balcony geraniums have defined Alpine villages for over 150 years — many Upper Bavarian towns still hold annual flower-balcony awards.",
+        funFactEn: "Balcony geraniums have defined Alpine villages for over 150 years — many Oberbayern towns still hold annual flower-balcony awards.",
         answers: [
           { label: "Grill", aliases: ["Holzkohlegrill", "Gasgrill", "BBQ"], tier: 1 },
           { label: "Geranien", aliases: ["Blumen", "Blumenkasten"], tier: 1 },
@@ -1494,7 +1494,7 @@ export const WEEK3_PUZZLES: DailyPuzzle[] = [
         prompt: "Welches Geräusch gehört unbedingt zu einem bayerischen Sommertag?",
         promptEn: "A sound that belongs to a classic Bavarian summer day",
         funFact: "Wenn auf den Almen die schweren Bronzeglocken der Kühe im Tal widerhallen, hört man sie bei ruhiger Bergluft oft mehrere Kilometer weit.",
-        funFactEn: "In calm alpine air, the echo of heavy bronze cowbells across an Upper Bavarian valley can carry for several kilometres.",
+        funFactEn: "In calm alpine air, the echo of heavy bronze cowbells across an Oberbayern valley can carry for several kilometres.",
         answers: [
           { label: "Kuhglocken", aliases: ["Glocken", "Cowbells"], tier: 1 },
           { label: "Blasmusik", aliases: ["Musik", "Kapelle"], tier: 1 },
@@ -1562,7 +1562,7 @@ export const WEEK3_PUZZLES: DailyPuzzle[] = [
         prompt: "Was steht fast immer in einem bayerischen Keller oder in einer Garage?",
         promptEn: "Something you almost always find in a Bavarian cellar or garage",
         funFact: "Der Getränkekeller gehört in Oberbayern fast zur Grundausstattung — mindestens ein Kasten Helles, ein Kasten Spezi und ein Kasten Mineralwasser stehen bereit.",
-        funFactEn: "A stocked drinks cellar is practically standard in Upper Bavaria — at least a crate of Helles, Spezi, and sparkling water at all times.",
+        funFactEn: "A stocked drinks cellar is practically standard in Oberbayern — at least a crate of Helles, Spezi, and sparkling water at all times.",
         answers: [
           { label: "Bierkasten", aliases: ["Getränkekisten", "Bier", "Spezi"], tier: 1 },
           { label: "Fahrrad", aliases: ["Fahrräder", "Mountainbike", "Radl"], tier: 1 },
@@ -1862,7 +1862,7 @@ export const WEEK3_PUZZLES: DailyPuzzle[] = [
         prompt: "Was packst du für einen perfekten Badetag am Starnberger See, Ammersee oder Tegernsee ein?",
         promptEn: "Something you pack for a beach day at Starnberger See, Ammersee, or Tegernsee",
         funFact: "Rund um den Starnberger See, Ammersee, Wörthsee, Pilsensee und Weßlinger See liegen über 40 öffentliche Badeplätze mit direktem Blick auf die Alpenkette.",
-        funFactEn: "Over 40 public swimming spots line the Five Lakes region south of Munich — many with unobstructed views of the Alps.",
+        funFactEn: "Over 40 public swimming spots line the Fünfseenland south of München — many with unobstructed views of the Alps.",
         answers: [
           { label: "Handtuch", aliases: ["Badetuch", "Towel"], tier: 1 },
           { label: "Badehose", aliases: ["Bikini", "Badeanzug", "Swimwear"], tier: 1 },

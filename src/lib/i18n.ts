@@ -1,15 +1,15 @@
 import type { Locale, QuestionCategory, RarityTier } from "../types/game";
 
 export const CATEGORY_LABELS_EN: Record<QuestionCategory, string> = {
-  "München & Stadtteile": "Munich & Neighbourhoods",
-  "Seen, Gipfel & Almen": "Lakes, Peaks & Alpine Huts",
+  "München & Stadtteile": "München & Neighbourhoods",
+  "Seen, Gipfel & Almen": "Lakes, Peaks & Almen",
   "Orte, Schlösser & Regionen": "Towns, Castles & Regions",
   "Biergärten, Brauereien & Wirtshaus": "Beer Gardens, Breweries & Food",
   "Dialekt, Brauchtum & Feste": "Dialect, Traditions & Festivals",
   "Sport, Berge & Vereine": "Sports, Mountains & Clubs",
   "Film, Musik & Alltag": "Film, Music & Everyday Life",
   "Pausenhof & Kindheit": "Schoolyard & Childhood",
-  "Typisch Bayern-Alltag": "Everyday Bavaria Quirks",
+  "Typisch Bayern-Alltag": "Everyday Bayern Quirks",
 };
 
 export const TIER_EN: Record<
@@ -192,13 +192,13 @@ const DE: UiStrings = {
 };
 
 const EN: UiStrings = {
-  tagline: "Bavaria & Alps Daily Trivia",
+  tagline: "Bayern & Alpen Daily Trivia",
   archive: "Archive",
   stats: "Summit Log",
   howToPlay: "How to Play",
   today: "Today",
   heroDesc:
-    "7 daily stages across Munich, Upper Bavaria, Allgäu & the Alps — from schoolyard nostalgia to deep local lore. Pick the rarest valid answer!",
+    "7 daily stages across München, Oberbayern, Allgäu & the Alps — from schoolyard nostalgia to deep local lore. Pick the rarest valid answer!",
   relaxedModeOn: "Relaxed Mode (no timer)",
   timedModeOn: "25-Second Timer active",
   startTour: "Start Tour (7 Stages)",
@@ -238,11 +238,11 @@ const EN: UiStrings = {
   yourPick: "Your pick:",
   noMatch: "No match",
   mapReached: "Reached:",
-  mapSouthBavaria: "S. Bavaria",
+  mapSouthBavaria: "Südbayern",
   mapOberland: "Oberland",
   mapPosition: "Position",
   mapAtlas: "Atlas",
-  mapTopo: "Alps Topo",
+  mapTopo: "Alpen-Topo",
   mapWander: "Trail Map",
   soundOn: "Sound on",
   soundOff: "Sound off",
@@ -262,13 +262,13 @@ const EN: UiStrings = {
   rulesTitle: "How Stigl Works",
   rule1Title: "Rarity wins",
   rule1Body:
-    "Every question has many right answers. The rarer your pick, the further you travel across Southern Bavaria!",
+    "Every question has many right answers. The rarer your pick, the further you travel across Südbayern!",
   rule2Title: "25 Seconds",
   rule2Body:
     "7 stages a day. Wrong guesses cost nothing — or toggle Relaxed Mode for untimed play.",
   rule3Title: "First hit locks in",
   rule3Body:
-    "Your first valid answer locks in. Umlauts, typos, English & Bavarian dialect spellings are forgiven.",
+    "Your first valid answer locks in. Both German & English answers, umlauts, typos, and Bavarian dialect are accepted!",
   rulesTierHeading: "Wildlife & Stage Distance (max 350 km)",
   wolpertingerRuleTitle: "Wolpertinger Mythical Trophy",
   wolpertingerRuleBody:

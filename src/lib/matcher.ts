@@ -1,11 +1,15 @@
 import type { AnswerEntry } from "../types/game";
 import { getTierDistance } from "./tiers";
+import { BILINGUAL_ANSWER_ALIASES } from "../data/bilingual-aliases";
 
 const COMMON_PREFIXES = [
   "der ",
   "die ",
   "das ",
   "the ",
+  "a ",
+  "an ",
+  "my ",
   "u bahnhof ",
   "u bahn ",
   "ubahn ",
@@ -20,6 +24,7 @@ const COMMON_PREFIXES = [
   "munich ",
   "st ",
   "sankt ",
+  "saint ",
   "bad ",
   "schloss ",
   "kloster ",
@@ -27,8 +32,13 @@ const COMMON_PREFIXES = [
   "brauerei ",
   "braeu ",
   "lake ",
+  "river ",
   "mount ",
   "mt ",
+  "castle ",
+  "palace ",
+  "abbey ",
+  "monastery ",
   "fc ",
   "tsv ",
   "spvgg ",
@@ -41,11 +51,62 @@ const COMMON_PREFIXES = [
 function expandGermanAbbreviations(norm: string): string {
   return norm
     .replace(/\bst\b/g, "sankt")
+    .replace(/\bsaint\b/g, "sankt")
     .replace(/([a-z]{3,})str(?=\s|$)/g, "$1strasse")
     .replace(/\bstr(?=\s|$)/g, "strasse")
     .replace(/\bhbf\b/g, "hauptbahnhof")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * Generates automatic German equivalents for common English geographic & landmark
+ * phrasings (e.g., "Lake Barmsee" -> "barmsee", "Neuschwanstein Castle" -> "schloss neuschwanstein",
+ * "Partnach Gorge" -> "partnachklamm", "Ludwig Bridge" -> "ludwigsbruecke", "Zugspitze Cable Car" -> "zugspitzbahn").
+ */
+function expandEnglishGeographicPatterns(norm: string): string[] {
+  const out: string[] = [];
+
+  const lakeLead = norm.match(/^lake\s+(.+)$/);
+  if (lakeLead) {
+    const base = lakeLead[1].trim();
+    out.push(base, `${base}see`, `${base} see`, `${base}er see`);
+  }
+  const lakeTrail = norm.match(/^(.+)\s+lake$/);
+  if (lakeTrail) {
+    const base = lakeTrail[1].trim();
+    out.push(base, `${base}see`, `${base} see`, `${base}er see`);
+  }
+
+  const rules: Array<[RegExp, (base: string) => string[]]> = [
+    [/^(.+)\s+(castle|palace)$/, (b) => [b, `schloss ${b}`, `burg ${b}`]],
+    [/^(.+)\s+(abbey|monastery)$/, (b) => [b, `kloster ${b}`]],
+    [/^(.+)\s+bridge$/, (b) => [`${b}bruecke`, `${b} bruecke`, `${b}sbruecke`, `${b}steg`]],
+    [/^(.+)\s+(street|road|avenue)$/, (b) => [`${b}strasse`, `${b} strasse`]],
+    [/^(.+)\s+(square|plaza)$/, (b) => [`${b}platz`, `${b} platz`]],
+    [/^(.+)\s+(gorge|canyon)$/, (b) => [`${b}klamm`, `${b}schlucht`]],
+    [/^(.+)\s+(waterfall|waterfalls|falls)$/, (b) => [`${b}wasserfall`, `${b}wasserfaelle`, `${b}fall`, `${b}faelle`]],
+    [/^(.+)\s+(cable car|railway|gondola|lift)$/, (b) => [`${b}bahn`, `${b}seilbahn`]],
+    [/^(.+)\s+(train station|station)$/, (b) => [b, `${b} bahnhof`, `${b} hbf`]],
+    [/^(.+)\s+(mountain hut|hut)$/, (b) => [`${b}huette`, `${b} huette`, `${b}haus`, `${b}alm`]],
+    [/^(.+)\s+church$/, (b) => [b, `${b}kirche`, `${b} kirche`]],
+    [/^(.+)\s+cathedral$/, (b) => [`${b} dom`, `${b}er dom`, `${b}dom`]],
+    [/^(.+)\s+(river|mountain|brewery|beer garden|ski resort|ski area)$/, (b) => [b]],
+    [/^(.+)\s+airport$/, (b) => [`flughafen ${b}`, b]],
+    [/^(.+)\s+(cycle path|bike path|trail)$/, (b) => [`${b}radweg`, `${b} radweg`, `${b}weg`, `${b} weg`]],
+  ];
+
+  for (const [re, gen] of rules) {
+    const m = norm.match(re);
+    if (m) {
+      const base = m[1].trim();
+      if (base.length >= 2) {
+        out.push(...gen(base));
+      }
+    }
+  }
+
+  return out;
 }
 
 function buildForms(raw: string, stripPrefixes: boolean): string[] {
@@ -58,6 +119,9 @@ function buildForms(raw: string, stripPrefixes: boolean): string[] {
     set.add(s);
     const expanded = expandGermanAbbreviations(s);
     if (expanded) set.add(expanded);
+    for (const geo of expandEnglishGeographicPatterns(s)) {
+      if (geo) set.add(geo);
+    }
     if (stripPrefixes) {
       const stripped = stripLeadingPrefix(s);
       if (stripped) {
@@ -72,6 +136,16 @@ function buildForms(raw: string, stripPrefixes: boolean): string[] {
   addWithVariants(normP);
 
   return [...set];
+}
+
+function getAllCandidates(entry: AnswerEntry): string[] {
+  const list = [entry.label, ...(entry.aliases ?? [])];
+  const key = normalizeGerman(entry.label);
+  const extra = BILINGUAL_ANSWER_ALIASES[key];
+  if (extra) {
+    list.push(...extra);
+  }
+  return list;
 }
 
 /**
@@ -193,7 +267,7 @@ export function matchAnswer(
 
   // Pass 1: exact normalized match
   for (const entry of answers) {
-    const candidates = [entry.label, ...(entry.aliases ?? [])];
+    const candidates = getAllCandidates(entry);
     for (const cand of candidates) {
       const candForms = buildForms(cand, stripPrefixes);
       const candExactSet = new Set<string>(candForms);
@@ -218,7 +292,7 @@ export function matchAnswer(
   let best: MatchResult | null = null;
 
   for (const entry of answers) {
-    const candidates = [entry.label, ...(entry.aliases ?? [])];
+    const candidates = getAllCandidates(entry);
     for (const cand of candidates) {
       const candForms = buildForms(cand, stripPrefixes);
 

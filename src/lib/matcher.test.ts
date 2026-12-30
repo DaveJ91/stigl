@@ -86,3 +86,27 @@ test("matches German street abbreviations, St./Sankt, and U-Bahnhof prefixes", (
   assert.equal(matchAnswer("M", plates)?.entry.label, "M");
   assert.equal(matchAnswer("A", plates)?.entry.label, "A");
 });
+
+test("matches English translations and geographic patterns seamlessly", () => {
+  assert.equal(matchAnswer("Lake Starnberg", SAMPLE_LAKES)?.entry.label, "Starnberger See");
+  assert.equal(matchAnswer("Lake Barmsee", SAMPLE_LAKES)?.entry.label, "Barmsee");
+  assert.equal(matchAnswer("Lake Tegern", SAMPLE_LAKES)?.entry.label, "Tegernsee");
+  assert.equal(matchAnswer("Neuschwanstein Castle", SAMPLE_TOWNS)?.entry.label, "Schloss Neuschwanstein");
+
+  const foods: AnswerEntry[] = [
+    { label: "Schweinsbraten", tier: 1 },
+    { label: "Schweinshaxe", tier: 2 },
+    { label: "Weißwurst", tier: 1 },
+    { label: "Steinadler", tier: 6 },
+    { label: "Schneewittchen", tier: 1 },
+    { label: "Riesenrad", tier: 1 },
+    { label: "Partnachklamm", tier: 1 },
+  ];
+  assert.equal(matchAnswer("Pork Roast", foods)?.entry.label, "Schweinsbraten");
+  assert.equal(matchAnswer("Pork Knuckle", foods)?.entry.label, "Schweinshaxe");
+  assert.equal(matchAnswer("White Sausage", foods)?.entry.label, "Weißwurst");
+  assert.equal(matchAnswer("Golden Eagle", foods)?.entry.label, "Steinadler");
+  assert.equal(matchAnswer("Snow White", foods)?.entry.label, "Schneewittchen");
+  assert.equal(matchAnswer("Ferris Wheel", foods)?.entry.label, "Riesenrad");
+  assert.equal(matchAnswer("Partnach Gorge", foods)?.entry.label, "Partnachklamm");
+});

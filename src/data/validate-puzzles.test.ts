@@ -76,3 +76,28 @@ test("Munich U-Bahn question includes all 96 stations including Milbertshofen & 
     assert.ok(matchAnswer(sample, ubahn.answers), `U-Bahn station not recognized: ${sample}`);
   }
 });
+
+test("English prompts keep Bavarian place names in German & accept English answers", () => {
+  const forbidden = /Upper Bavaria|Southern Bavaria|Lake Starnberg|Lake Constance|Lake Ammersee|Lake Chiemsee|Lake Königssee/;
+  for (const p of DAILY_PUZZLES) {
+    assert.ok(!forbidden.test(p.titleEn ?? ""), `Anglicized place name in titleEn: ${p.titleEn}`);
+    for (const q of p.questions) {
+      assert.ok(!forbidden.test(q.promptEn ?? ""), `Anglicized place name in ${q.id} promptEn: ${q.promptEn}`);
+      assert.ok(!forbidden.test(q.funFactEn ?? ""), `Anglicized place name in ${q.id} funFactEn: ${q.funFactEn}`);
+    }
+  }
+
+  // Spot-check English answers across diverse categories
+  const byId = new Map(DAILY_PUZZLES.flatMap((p) => p.questions).map((q) => [q.id, q]));
+  assert.ok(matchAnswer("Lake Constance", byId.get("d1-q1")!.answers));
+  assert.ok(matchAnswer("Munich", byId.get("d1-q4")!.answers));
+  assert.ok(matchAnswer("Central Station", byId.get("d2-q2")!.answers));
+  assert.ok(matchAnswer("Andechs Abbey", byId.get("d2-q3")!.answers));
+  assert.ok(matchAnswer("Pork Knuckle", byId.get("d2-q4")!.answers));
+  assert.ok(matchAnswer("Danube River", byId.get("d2-q6")!.answers));
+  assert.ok(matchAnswer("English Garden", byId.get("d5-q3")!.answers));
+  assert.ok(matchAnswer("Golden Eagle", byId.get("d7-q3")!.answers));
+  assert.ok(matchAnswer("Accordion", byId.get("d9-q5")!.answers));
+  assert.ok(matchAnswer("Black Forest Cake", byId.get("d21-q3")!.answers));
+  assert.ok(matchAnswer("Cinderella", byId.get("d19-q2")!.answers));
+});
