@@ -12,37 +12,157 @@ interface BavariaRouteMapProps {
   expandedDefault?: boolean;
 }
 
-type TileStyle = "topo" | "clean";
+type TileStyle = "atlas" | "topo" | "wander";
 
 const TILE_CONFIG: Record<
   TileStyle,
-  { url: string; attribution: string; label: string; maxZoom: number }
+  {
+    url: string;
+    attribution: string;
+    label: string;
+    maxZoom: number;
+    filterClass: string;
+  }
 > = {
+  atlas: {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution:
+      "© National Geographic, Esri, Garmin, HERE, UNEP-WCMC, OpenStreetMap",
+    label: "Atlas",
+    maxZoom: 12,
+    filterClass: "stigl-map-atlas",
+  },
   topo: {
     url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
     attribution:
       '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://opentopomap.org" target="_blank" rel="noreferrer">OpenTopoMap</a>',
     label: "Alpen-Topo",
     maxZoom: 15,
+    filterClass: "stigl-map-topo",
   },
-  clean: {
-    url: "https://tile.openstreetmap.de/{z}/{x}/{y}.png",
+  wander: {
+    url: "https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",
     attribution:
-      '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> (OSM.de)',
-    label: "Klare Karte",
-    maxZoom: 17,
+      '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · CyclOSM',
+    label: "Wanderkarte",
+    maxZoom: 16,
+    filterClass: "stigl-map-wander",
   },
 };
 
 // True Southern Bavaria + Allgäu/Bodensee + Augsburg + Austrian borderlands bounds
 const REGION_BOUNDS: L.LatLngBoundsExpression = [
-  [47.22, 9.55], // SW: Bodensee / Vorarlberg / Allgäu
-  [48.46, 13.15], // NE: Augsburg / München / Salzburg
+  [47.24, 9.56],
+  [48.46, 13.14],
 ];
 
 const OBERLAND_BOUNDS: L.LatLngBoundsExpression = [
-  [47.46, 10.95], // Garmisch / Weilheim / Kochelsee
-  [48.18, 12.18], // München / Starnberg / Herrsching / Bad Tölz / Tegernsee / Schliersee / Rosenheim
+  [47.46, 10.95],
+  [48.18, 12.18],
+];
+
+// Charming illustrated miniature Bavarian landmarks pinned at exact real GPS coordinates
+interface IllustratedLandmark {
+  name: string;
+  subtitle: string;
+  lat: number;
+  lon: number;
+  svg: string;
+}
+
+const ILLUSTRATED_LANDMARKS: IllustratedLandmark[] = [
+  {
+    name: "Frauenkirche · München",
+    subtitle: "519 m · Wahrzeichen der Landeshauptstadt",
+    lat: 48.1386,
+    lon: 11.5736,
+    svg: `<svg viewBox="0 0 32 32" width="28" height="28">
+      <circle cx="16" cy="16" r="14.5" fill="#FFFDF7" stroke="#004B87" stroke-width="1.8"/>
+      <rect x="8.5" y="16" width="15" height="9" rx="1" fill="#C96F53"/>
+      <rect x="10" y="9" width="4.5" height="15" fill="#D57B5E"/>
+      <path d="M10 9.5 C10 6 12.25 4.8 12.25 4 C12.25 4.8 14.5 6 14.5 9.5 Z" fill="#2E8B57"/>
+      <rect x="17.5" y="9" width="4.5" height="15" fill="#C46A4E"/>
+      <path d="M17.5 9.5 C17.5 6 19.75 4.8 19.75 4 C19.75 4.8 22 6 22 9.5 Z" fill="#237047"/>
+    </svg>`,
+  },
+  {
+    name: "Perlachturm · Augsburg",
+    subtitle: "494 m · Fuggerstadt am Lech",
+    lat: 48.3689,
+    lon: 10.8986,
+    svg: `<svg viewBox="0 0 32 32" width="24" height="24">
+      <circle cx="16" cy="16" r="14.5" fill="#FFFDF7" stroke="#004B87" stroke-width="1.8"/>
+      <rect x="12.5" y="11" width="7" height="13.5" fill="#E8D7B9" stroke="#7A5A3E" stroke-width="0.8"/>
+      <path d="M11.5 11.5 C12 7.5 16 5.5 16 4.5 C16 5.5 20 7.5 20.5 11.5 Z" fill="#2E8B57"/>
+      <circle cx="16" cy="15" r="1.5" fill="#004B87"/>
+    </svg>`,
+  },
+  {
+    name: "Leuchtturm · Lindau (Bodensee)",
+    subtitle: "401 m · Hafeninsel am Bayerischen Bodensee",
+    lat: 47.5435,
+    lon: 9.6838,
+    svg: `<svg viewBox="0 0 32 32" width="24" height="24">
+      <circle cx="16" cy="16" r="14.5" fill="#E8F6FD" stroke="#008CD2" stroke-width="1.8"/>
+      <path d="M4 22 Q16 19 28 22 L28 28 L4 28 Z" fill="#008CD2"/>
+      <polygon points="13,22 14.5,10 17.5,10 19,22" fill="#FFFDF7" stroke="#7A5A3E" stroke-width="0.8"/>
+      <rect x="14" y="8" width="4" height="2.5" fill="#E2A528"/>
+      <polygon points="13.5,8 16,5 18.5,8" fill="#C94B4B"/>
+    </svg>`,
+  },
+  {
+    name: "Schloss Neuschwanstein · Füssen",
+    subtitle: "965 m · Märchenschloss im Ostallgäu",
+    lat: 47.5576,
+    lon: 10.7498,
+    svg: `<svg viewBox="0 0 32 32" width="26" height="26">
+      <circle cx="16" cy="16" r="14.5" fill="#FFFDF7" stroke="#004B87" stroke-width="1.8"/>
+      <rect x="9" y="16" width="14" height="8" fill="#FFFFFF" stroke="#475569" stroke-width="0.8"/>
+      <rect x="10.5" y="10" width="3.8" height="14" fill="#FFFFFF" stroke="#475569" stroke-width="0.7"/>
+      <polygon points="9.8,10.5 12.4,5.5 15,10.5" fill="#004B87"/>
+      <rect x="18.5" y="12" width="3.5" height="12" fill="#FFFFFF" stroke="#475569" stroke-width="0.7"/>
+      <polygon points="18,12.5 20.25,8 22.5,12.5" fill="#004B87"/>
+    </svg>`,
+  },
+  {
+    name: "Zugspitze · 2.962 m",
+    subtitle: "Höchster Gipfel Deutschlands · Werdenfels",
+    lat: 47.4211,
+    lon: 10.9854,
+    svg: `<svg viewBox="0 0 32 32" width="27" height="27">
+      <circle cx="16" cy="16" r="14.5" fill="#EFF6FC" stroke="#E2A528" stroke-width="2"/>
+      <polygon points="5,24 16,10 27,24" fill="#355B7D"/>
+      <polygon points="16,10 11.5,16 14.5,14.5 17,16.5 20.5,15.5" fill="#FFFFFF"/>
+      <line x1="16" y1="10" x2="16" y2="4.5" stroke="#E2A528" stroke-width="2" stroke-linecap="round"/>
+      <line x1="13.5" y1="6.8" x2="18.5" y2="6.8" stroke="#E2A528" stroke-width="2" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    name: "Oberland · Tegernsee & Schliersee",
+    subtitle: "747 m · Bauernhöfe, Almwiesen & Berge",
+    lat: 47.716,
+    lon: 11.737,
+    svg: `<svg viewBox="0 0 32 32" width="25" height="25">
+      <circle cx="16" cy="16" r="14.5" fill="#ECF8F1" stroke="#2E8B57" stroke-width="1.8"/>
+      <rect x="8.5" y="15" width="15" height="8.5" rx="1" fill="#FFFDF7" stroke="#6E3F24" stroke-width="0.9"/>
+      <polygon points="6.5,15.5 16,8.5 25.5,15.5" fill="#8C5230"/>
+      <line x1="10" y1="18" x2="22" y2="18" stroke="#D94B5A" stroke-width="2" stroke-dasharray="2 2"/>
+      <rect x="14.2" y="19.5" width="3.6" height="4" fill="#6E3F24"/>
+    </svg>`,
+  },
+  {
+    name: "St. Bartholomä · Königssee",
+    subtitle: "603 m · Nationalpark Berchtesgaden",
+    lat: 47.545,
+    lon: 12.972,
+    svg: `<svg viewBox="0 0 32 32" width="26" height="26">
+      <circle cx="16" cy="16" r="14.5" fill="#E8F6FD" stroke="#D94B5A" stroke-width="1.8"/>
+      <rect x="8.5" y="16" width="15" height="8" rx="1" fill="#FFFFFF" stroke="#64748B" stroke-width="0.8"/>
+      <circle cx="12.5" cy="14.2" r="2.7" fill="#D94B5A"/>
+      <circle cx="19.5" cy="12.8" r="3" fill="#D94B5A"/>
+      <line x1="19.5" y1="9.8" x2="19.5" y2="7.5" stroke="#E2A528" stroke-width="1.4"/>
+    </svg>`,
+  },
 ];
 
 export default function BavariaRouteMap({
@@ -54,8 +174,9 @@ export default function BavariaRouteMap({
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const routeLayerGroupRef = useRef<L.LayerGroup | null>(null);
+  const landmarkLayerGroupRef = useRef<L.LayerGroup | null>(null);
 
-  const [tileStyle, setTileStyle] = useState<TileStyle>("topo");
+  const [tileStyle, setTileStyle] = useState<TileStyle>("atlas");
   const [expanded, setExpanded] = useState(expandedDefault);
   const [focusMode, setFocusMode] = useState<"all" | "oberland" | "position">(
     "all"
@@ -75,15 +196,37 @@ export default function BavariaRouteMap({
       maxZoom: 14,
     });
 
-    map.fitBounds(REGION_BOUNDS, { padding: [18, 18] });
+    map.fitBounds(REGION_BOUNDS, { padding: [16, 16] });
 
-    L.control.scale({ imperial: false, maxWidth: 140, position: "bottomleft" }).addTo(map);
+    L.control
+      .scale({ imperial: false, maxWidth: 140, position: "bottomleft" })
+      .addTo(map);
 
     const cfg = TILE_CONFIG[tileStyle];
     tileLayerRef.current = L.tileLayer(cfg.url, {
       attribution: cfg.attribution,
       maxZoom: cfg.maxZoom,
     }).addTo(map);
+
+    // Static illustrated Bavarian landmarks pinned at true GPS locations
+    const lmGroup = L.layerGroup().addTo(map);
+    for (const lm of ILLUSTRATED_LANDMARKS) {
+      const icon = L.divIcon({
+        className: "stigl-landmark-pin",
+        html: lm.svg,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+      });
+      L.marker([lm.lat, lm.lon], { icon, zIndexOffset: 250 })
+        .addTo(lmGroup)
+        .bindPopup(
+          `<div style="min-width:155px">
+            <div style="font-weight:700;color:#004B87;font-size:12.5px">${lm.name}</div>
+            <div style="color:#475569;font-size:11px;margin-top:2px">${lm.subtitle}</div>
+          </div>`
+        );
+    }
+    landmarkLayerGroupRef.current = lmGroup;
 
     routeLayerGroupRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
@@ -93,11 +236,12 @@ export default function BavariaRouteMap({
       mapRef.current = null;
       tileLayerRef.current = null;
       routeLayerGroupRef.current = null;
+      landmarkLayerGroupRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Switch map tile style cleanly
+  // Switch illustrated map tile layer cleanly
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -109,9 +253,13 @@ export default function BavariaRouteMap({
       attribution: cfg.attribution,
       maxZoom: cfg.maxZoom,
     }).addTo(map);
+    // Keep maxZoom clamped gracefully when switching into NatGeo Atlas (max z12)
+    if (map.getZoom() > cfg.maxZoom) {
+      map.setZoom(cfg.maxZoom);
+    }
   }, [tileStyle]);
 
-  // Invalidate size when expanded height toggles
+  // Invalidate map size when expanded height changes
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -121,7 +269,7 @@ export default function BavariaRouteMap({
     return () => window.clearTimeout(timer);
   }, [expanded]);
 
-  // Render route polyline, checkpoints, and animated wayfinder
+  // Render real road-following route ribbon, checkpoints, and animated wayfinder
   useEffect(() => {
     const map = mapRef.current;
     const group = routeLayerGroupRef.current;
@@ -134,49 +282,71 @@ export default function BavariaRouteMap({
       currentKm
     );
 
-    // 1. White casing for crisp legibility over topo/roads
+    // 1. Subtle road shadow for depth over the illustrated atlas
     L.polyline(route.waypoints, {
-      color: "#FFFFFF",
-      weight: 8,
-      opacity: 0.85,
+      color: "#092742",
+      weight: 9,
+      opacity: 0.22,
       lineCap: "round",
       lineJoin: "round",
+      smoothFactor: 1,
     }).addTo(group);
 
-    // 2. Full unvisited dashed route
+    // 2. Warm parchment road casing
+    L.polyline(route.waypoints, {
+      color: "#FFFDF7",
+      weight: 6.8,
+      opacity: 0.92,
+      lineCap: "round",
+      lineJoin: "round",
+      smoothFactor: 1,
+    }).addTo(group);
+
+    // 3. Unvisited scenic road dashed track
     L.polyline(route.waypoints, {
       color: "#004B87",
-      weight: 3.5,
-      opacity: 0.38,
-      dashArray: "7 8",
+      weight: 3,
+      opacity: 0.45,
+      dashArray: "5 7",
       lineCap: "round",
       lineJoin: "round",
+      smoothFactor: 1,
     }).addTo(group);
 
-    // 3. Illuminated traveled progress path
+    // 4. Illuminated traveled Bavarian road ribbon (dual royal + glowing sky/gold core)
     if (currentKm > 0 && traveledWaypoints.length >= 2) {
       L.polyline(traveledWaypoints, {
-        color: "#008CD2",
-        weight: 5,
-        opacity: 0.96,
+        color: "#004B87",
+        weight: 6.2,
+        opacity: 0.95,
         lineCap: "round",
         lineJoin: "round",
+        smoothFactor: 1,
+      }).addTo(group);
+
+      L.polyline(traveledWaypoints, {
+        color: "#FFD65A",
+        weight: 2.6,
+        opacity: 0.95,
+        lineCap: "round",
+        lineJoin: "round",
+        smoothFactor: 1,
       }).addTo(group);
     }
 
-    // 4. Checkpoint markers with interactive Bavarian popups
+    // 5. Route checkpoint markers
     for (const cp of route.checkpoints) {
       const isReached = currentKm >= cp.km;
       const marker = L.circleMarker([cp.lat, cp.lon], {
-        radius: isReached ? 7.5 : 6,
+        radius: isReached ? 6.5 : 5,
         color: "#FFFFFF",
-        weight: 2.2,
+        weight: 2,
         fillColor: isReached ? "#E2A528" : "#004B87",
         fillOpacity: 1,
       }).addTo(group);
 
       marker.bindPopup(
-        `<div style="min-width:165px">
+        `<div style="min-width:170px">
           <div style="font-weight:700;color:#004B87;font-size:13px">${cp.name}</div>
           <div style="color:#008CD2;font-size:11px;font-weight:600;margin-top:2px">${cp.region} · ${cp.km} km · ${cp.elevationM.toLocaleString("de-DE")} m</div>
           <div style="color:#475569;font-size:11.5px;margin-top:4px">${cp.note}</div>
@@ -184,7 +354,7 @@ export default function BavariaRouteMap({
       );
     }
 
-    // 5. Pulsing Bavarian Wayfinder at current exact position
+    // 6. Pulsing Bavarian Wayfinder Diamond at exact current road position
     const wayfinderIcon = L.divIcon({
       className: "",
       html: `<div class="stigl-wayfinder">
@@ -213,17 +383,19 @@ export default function BavariaRouteMap({
     if (!map) return;
 
     if (mode === "all") {
-      map.flyToBounds(REGION_BOUNDS, { padding: [18, 18], duration: 0.65 });
+      map.flyToBounds(REGION_BOUNDS, { padding: [16, 16], duration: 0.65 });
     } else if (mode === "oberland") {
-      map.flyToBounds(OBERLAND_BOUNDS, { padding: [14, 14], duration: 0.65 });
+      map.flyToBounds(OBERLAND_BOUNDS, { padding: [12, 12], duration: 0.65 });
     } else {
       const { lat, lon } = interpolateRoutePosition(route, currentKm);
       map.flyTo([lat, lon], 10, { duration: 0.65 });
     }
   };
 
+  const activeCfg = TILE_CONFIG[tileStyle];
+
   return (
-    <div className="rounded-2xl border border-[#004B87]/15 bg-white overflow-hidden">
+    <div className="rounded-2xl border border-[#004B87]/18 bg-white overflow-hidden shadow-xs">
       {/* Compact Map Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#EFF6FC] border-b border-[#004B87]/10">
         <div className="flex items-center gap-2 min-w-0">
@@ -235,7 +407,9 @@ export default function BavariaRouteMap({
               {route.name}
             </div>
             <div className="text-[11px] text-[#475569] truncate">
-              Erreicht: <strong className="text-[#0F2438]">{reached.name}</strong> ({currentKm} / {route.maxKm} km)
+              Erreicht:{" "}
+              <strong className="text-[#0F2438]">{reached.name}</strong> (
+              {currentKm} / {route.maxKm} km)
             </div>
           </div>
         </div>
@@ -280,18 +454,27 @@ export default function BavariaRouteMap({
             </button>
           </div>
 
-          {/* Tile Layer Toggle */}
-          <button
-            type="button"
-            onClick={() =>
-              setTileStyle((prev) => (prev === "clean" ? "topo" : "clean"))
-            }
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#004B87]/15 bg-white text-[11px] font-medium text-[#004B87] hover:bg-[#EFF6FC] transition-colors cursor-pointer"
+          {/* 3-Way Illustrated Map Style Switcher */}
+          <div
+            className="inline-flex items-center rounded-lg border border-[#004B87]/15 bg-white p-0.5 text-[11px] font-medium"
             title="Kartenstil wechseln"
           >
-            <Layers className="h-3.5 w-3.5" />
-            {tileStyle === "clean" ? "Topo-Relief" : "Klare Karte"}
-          </button>
+            <Layers className="h-3 w-3 text-[#008CD2] ml-1.5 mr-1 hidden sm:block" />
+            {(["atlas", "topo", "wander"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTileStyle(key)}
+                className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
+                  tileStyle === key
+                    ? "bg-[#008CD2] text-white"
+                    : "text-[#0F2438] hover:bg-[#EFF6FC]"
+                }`}
+              >
+                {TILE_CONFIG[key].label}
+              </button>
+            ))}
+          </div>
 
           {/* Expand / Collapse Map */}
           <button
@@ -309,13 +492,20 @@ export default function BavariaRouteMap({
         </div>
       </div>
 
-      {/* Real Leaflet Interactive Map Container */}
+      {/* Real Illustrated Leaflet Map Container with subtle warm storybook edge vignette */}
       <div
-        ref={containerRef}
-        className={`w-full transition-all duration-200 ${
-          expanded ? "h-[380px] sm:h-[440px]" : "h-[225px] sm:h-[260px]"
+        className={`relative w-full transition-all duration-200 ${activeCfg.filterClass} ${
+          expanded ? "h-[390px] sm:h-[460px]" : "h-[240px] sm:h-[280px]"
         }`}
-      />
+      >
+        <div ref={containerRef} className="w-full h-full" />
+        <div
+          className="pointer-events-none absolute inset-0 z-[450] rounded-b-2xl"
+          style={{
+            boxShadow: "inset 0 0 24px rgba(15, 36, 56, 0.14)",
+          }}
+        />
+      </div>
     </div>
   );
 }

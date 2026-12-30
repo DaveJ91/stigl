@@ -37,7 +37,7 @@ Jede der **7 täglichen Etappen** hat viele richtige Antworten. Entscheidend ist
 
 ## Echte Südbayern-Routen (1:1 Karte)
 
-Die interaktive Leaflet-Karte (umschaltbar zwischen **Alpen-Topo / OpenTopoMap** und **Klare Karte / OSM.de**, mit echtem `km`-Maßstab und Regionen-Zoom) führt über 3 reale Routen:
+Die interaktive Leaflet-Karte (umschaltbar zwischen **Atlas / National Geographic**, **Alpen-Topo / OpenTopoMap** und **Wanderkarte / CyclOSM**, mit echtem `km`-Maßstab, illustrierten Bayern-Wahrzeichen und Regionen-Zoom) folgt realen Straßenverläufen über 3 Routen:
 
 1. **Deutsche Alpenstraße (350 km):** Lindau (Bodensee) → Oberstdorf (Allgäu) → Füssen & Neuschwanstein → Garmisch & Zugspitze → Kochelsee · Bad Tölz · Tegernsee → Chiemsee → Königssee & Watzmann
 2. **Augsburg → Seen → Königssee (350 km):** Augsburg → Herrsching (Ammersee) & Weilheim → Starnberg & München → Bad Tölz & Tegernsee → Schliersee & Rosenheim → Chiemsee → Königssee
