@@ -36,7 +36,7 @@ export default function MountainProgressBar({
   const progressPct = Math.min(100, Math.round((displayKm / maxKm) * 100));
 
   return (
-    <div className="rounded-2xl bg-[#FFFDF8] border border-[#D8CCB6] px-4 pt-3 pb-3.5 shadow-xs space-y-2.5 overflow-hidden">
+    <div className="rounded-2xl bg-[#FFFDF8] border-2 border-[#C8B99D] px-4 pt-3 pb-3.5 shadow-sm space-y-2.5 overflow-hidden">
       {/* Top row: km odometer + combo + Daily Quest pill */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">

@@ -10,6 +10,8 @@ interface BavarianHeimatCardProps {
   showCow?: boolean;
   showFlowers?: boolean;
   showMeadow?: boolean;
+  meadowSrc?: string;
+  meadowAlt?: string;
   accentBorderColor?: string;
   onCowClick?: () => void;
   cowBounced?: boolean;
@@ -19,19 +21,44 @@ interface BavarianHeimatCardProps {
  * Ornate Bad Tölz / Oberammergau Lüftlmalerei corner scrollwork SVG
  * (Cobalt blue, ochre gold, spruce green, geranium red + white edelweiss).
  */
-function LueftlCorner({ flipX = false, flipY = false }: { flipX?: boolean; flipY?: boolean }) {
+export function LueftlCorner({
+  flipX = false,
+  flipY = false,
+  size = "md",
+}: {
+  flipX?: boolean;
+  flipY?: boolean;
+  size?: "sm" | "md";
+}) {
   const sx = flipX ? -1 : 1;
   const sy = flipY ? -1 : 1;
+  const sizeClass =
+    size === "sm"
+      ? "w-10 h-10 sm:w-12 sm:h-12"
+      : "w-14 h-14 sm:w-18 sm:h-18";
+
   return (
     <svg
       viewBox="0 0 92 92"
-      className="pointer-events-none w-14 h-14 sm:w-18 sm:h-18 select-none"
+      className={`pointer-events-none ${sizeClass} select-none`}
       style={{ transform: `scale(${sx}, ${sy})` }}
       aria-hidden="true"
     >
       {/* Double golden inner frame lines */}
-      <path d="M12 88 V20 Q12 12 20 12 H88" fill="none" stroke="#C89B3C" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M17 84 V23 Q17 17 23 17 H84" fill="none" stroke="#2B74A8" strokeWidth="0.9" strokeOpacity="0.6" />
+      <path
+        d="M12 88 V20 Q12 12 20 12 H88"
+        fill="none"
+        stroke="#C89B3C"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M17 84 V23 Q17 17 23 17 H84"
+        fill="none"
+        stroke="#2B74A8"
+        strokeWidth="0.9"
+        strokeOpacity="0.6"
+      />
       {/* Cobalt Rococo curl */}
       <path
         d="M14 44 C6 34 8 18 22 14 C32 11 42 18 36 26 C32 31 24 28 26 22"
@@ -71,10 +98,22 @@ function LueftlCorner({ flipX = false, flipY = false }: { flipX?: boolean; flipY
             transform={`rotate(${deg})`}
           />
         ))}
-        <circle cx="0" cy="0" r="3.1" fill="#E6B234" stroke="#9A6814" strokeWidth="0.8" />
+        <circle
+          cx="0"
+          cy="0"
+          r="3.1"
+          fill="#E6B234"
+          stroke="#9A6814"
+          strokeWidth="0.8"
+        />
       </g>
       {/* Tiny Cobalt Alpine Gentian Bud */}
-      <path d="M44 21 L51 17 L48 25 Z" fill="#1E62B0" stroke="#103866" strokeWidth="0.6" />
+      <path
+        d="M44 21 L51 17 L48 25 Z"
+        fill="#1E62B0"
+        stroke="#103866"
+        strokeWidth="0.6"
+      />
     </svg>
   );
 }
@@ -118,11 +157,45 @@ export function CowbellTimer({
           </linearGradient>
         </defs>
         {/* Stitched Tan Leather Strap */}
-        <rect x="24" y="0" width="16" height="17" rx="3" fill="#8C4F26" stroke="#532B10" strokeWidth="1.6" />
-        <line x1="27" y1="3" x2="27" y2="14" stroke="#F6DEC0" strokeWidth="1" strokeDasharray="2 2" />
-        <line x1="37" y1="3" x2="37" y2="14" stroke="#F6DEC0" strokeWidth="1" strokeDasharray="2 2" />
+        <rect
+          x="24"
+          y="0"
+          width="16"
+          height="17"
+          rx="3"
+          fill="#8C4F26"
+          stroke="#532B10"
+          strokeWidth="1.6"
+        />
+        <line
+          x1="27"
+          y1="3"
+          x2="27"
+          y2="14"
+          stroke="#F6DEC0"
+          strokeWidth="1"
+          strokeDasharray="2 2"
+        />
+        <line
+          x1="37"
+          y1="3"
+          x2="37"
+          y2="14"
+          stroke="#F6DEC0"
+          strokeWidth="1"
+          strokeDasharray="2 2"
+        />
         {/* Brass Buckle Ring */}
-        <rect x="22" y="13" width="20" height="7" rx="3" fill="#D4962A" stroke="#6E440C" strokeWidth="1.4" />
+        <rect
+          x="22"
+          y="13"
+          width="20"
+          height="7"
+          rx="3"
+          fill="#D4962A"
+          stroke="#6E440C"
+          strokeWidth="1.4"
+        />
         {/* Classic Alpine Cowbell Trapezoid */}
         <path
           d="M17 22 Q32 17 47 22 L54 55 Q32 63 10 55 Z"
@@ -132,10 +205,30 @@ export function CowbellTimer({
           strokeLinejoin="round"
         />
         {/* Inner Rim + Clapper */}
-        <ellipse cx="32" cy="56" rx="20" ry="5" fill="#5A390E" fillOpacity="0.45" />
-        <circle cx="32" cy="63" r="4.8" fill="#8A5912" stroke="#4D2E06" strokeWidth="1.4" />
+        <ellipse
+          cx="32"
+          cy="56"
+          rx="20"
+          ry="5"
+          fill="#5A390E"
+          fillOpacity="0.45"
+        />
+        <circle
+          cx="32"
+          cy="63"
+          r="4.8"
+          fill="#8A5912"
+          stroke="#4D2E06"
+          strokeWidth="1.4"
+        />
         {/* Subtle Glint */}
-        <path d="M21 26 L17 49" stroke="#FFFDF8" strokeWidth="2.2" strokeLinecap="round" strokeOpacity="0.45" />
+        <path
+          d="M21 26 L17 49"
+          stroke="#FFFDF8"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeOpacity="0.45"
+        />
       </svg>
       <span
         className={`absolute top-[29px] font-mono-num text-sm font-extrabold tracking-tight ${
@@ -155,6 +248,8 @@ export default function BavarianHeimatCard({
   showCow = true,
   showFlowers = true,
   showMeadow = true,
+  meadowSrc = "/art/ui/card-meadow.webp",
+  meadowAlt = "",
   accentBorderColor,
   onCowClick,
   cowBounced = false,
@@ -202,7 +297,7 @@ export default function BavarianHeimatCard({
           <LueftlCorner flipX flipY />
         </div>
 
-        {/* Concept #01 & #05: Friendly Peeking Simmental Cow with Brass Cowbell (cleanly clear of top-right cowbell timer & Lüftlmalerei corner) */}
+        {/* Concept #01 & #05: Friendly Peeking Simmental Cow with Brass Cowbell */}
         {showCow && (
           <button
             type="button"
@@ -222,18 +317,18 @@ export default function BavarianHeimatCard({
         )}
 
         {/* Inner Content Area */}
-        <div className="relative z-20 px-6 sm:px-9 pt-6 sm:pt-7 pb-4">
+        <div className="relative z-20 px-6 sm:px-9 pt-6 sm:pt-7 pb-3">
           {children}
         </div>
 
-        {/* Concept #11 & #20: Built-In Painted Bavarian Meadow with Grazing Cows, Fence, Wildflowers & Timber Bauernhof */}
+        {/* Concept #11 & #20: Built-In Painted Bavarian Countryside Vignette (rotates across 7 unique scenes) */}
         {showMeadow && (
-          <div className="relative z-10 w-full overflow-hidden rounded-b-[14px] -mt-2 pointer-events-none select-none">
+          <div className="relative z-10 w-full overflow-hidden rounded-b-[14px] -mt-4 sm:-mt-8 pointer-events-none select-none">
             <img
-              src={assetPath("/art/ui/card-meadow.webp")}
-              alt=""
-              aria-hidden="true"
-              className="w-full h-[96px] sm:h-[126px] object-cover object-bottom block"
+              src={assetPath(meadowSrc)}
+              alt={meadowAlt}
+              aria-hidden={!meadowAlt}
+              className="w-full h-auto max-h-[185px] sm:max-h-[225px] object-contain object-bottom block mx-auto"
             />
           </div>
         )}
@@ -244,7 +339,7 @@ export default function BavarianHeimatCard({
             src={assetPath("/art/ui/flowers-cluster.webp")}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none select-none absolute -bottom-5 left-1/2 -translate-x-1/2 z-30 w-44 sm:w-56 h-auto drop-shadow-md"
+            className="pointer-events-none select-none absolute -bottom-5 left-1/2 -translate-x-1/2 z-30 w-40 sm:w-52 h-auto drop-shadow-md"
           />
         )}
       </section>
