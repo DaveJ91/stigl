@@ -15,7 +15,6 @@ import {
   Leaf,
   Play,
   RotateCcw,
-  Send,
   Share2,
   Shuffle,
   SkipForward,
@@ -40,6 +39,7 @@ import { ACHIEVEMENTS, getRankProgress } from "@/lib/gamification";
 import { getCategoryLabel, getUi, TIER_EN } from "@/lib/i18n";
 import { matchAnswer } from "@/lib/matcher";
 import {
+  playCowbellSound,
   playFinishFanfare,
   playHintSound,
   playMatchSound,
@@ -82,6 +82,7 @@ import BavarianHeimatCard, {
   CountrysideVignette,
   CowbellTimer,
   LueftlCorner,
+  LueftlInputBar,
 } from "@/components/BavarianHeimatCard";
 import { assignTourScenes } from "@/lib/card-scenes";
 
@@ -145,6 +146,7 @@ export default function StiglGame() {
   const [floatingScore, setFloatingScore] = useState<FloatingScore | null>(null);
   const [bouncedTier, setBouncedTier] = useState<number | null>(null);
   const [cowBounced, setCowBounced] = useState(false);
+  const [bellRingKey, setBellRingKey] = useState(0);
   const [toastBanner, setToastBanner] = useState<string | null>(null);
 
   // UI modals & feedback
@@ -689,22 +691,33 @@ export default function StiglGame() {
   const handleCowMascotClick = () => {
     setCowBounced(false);
     window.requestAnimationFrame(() => setCowBounced(true));
-    playMatchSound(5, soundMuted);
+    setBellRingKey((k) => k + 1);
+    playCowbellSound(soundMuted, false);
+    showToast(
+      locale === "en"
+        ? "🔔 Kling-Klang! Greetings from the Alm! 🐄"
+        : "🔔 Kling-Klang! Grüße von der Alm! 🐄"
+    );
+  };
+
+  const handleBellClick = () => {
+    setBellRingKey((k) => k + 1);
+    playCowbellSound(soundMuted, false);
   };
 
   return (
     <div className="min-h-screen flex flex-col rauten-surface relative overflow-x-clip">
-      {/* Subtle Full-Bleed Heinrich Berann Alpine Horizon Backdrop (Concepts #01 / #11 / #20) */}
+      {/* Subtle Full-Bleed Heinrich Berann Alpine Horizon Backdrop (Sunlit Alps Atmosphere) */}
       <div
-        className="pointer-events-none fixed inset-x-0 top-14 h-[420px] z-0 overflow-hidden opacity-24"
+        className="pointer-events-none fixed inset-x-0 top-16 h-[480px] z-0 overflow-hidden opacity-32"
         aria-hidden="true"
       >
         <img
           src={assetPath("/art/hero-berann-panorama.jpg")}
           alt=""
-          className="w-full h-full object-cover object-center"
+          className="w-full h-full object-cover object-center scale-[1.02]"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#F5F0E6]/65 to-[#F5F0E6]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#F5F0E6]/10 via-[#F5F0E6]/58 to-[#F5F0E6]" />
       </div>
 
       {/* Physics Confetti Overlay */}
@@ -832,29 +845,29 @@ export default function StiglGame() {
         </div>
       </header>
 
-      {/* Main Content Container */}
-      <main className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-4 py-5 sm:py-7 space-y-5">
+      {/* Main Content Container — Generous Alpine Breathing Room */}
+      <main className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-4 sm:px-5 py-6 sm:py-10 space-y-6 sm:space-y-7">
         {/* ============================================================
             LANDING / DAILY BRIEFING
            ============================================================ */}
         {phase === "landing" && (
-          <div className="space-y-5 animate-card-enter">
+          <div className="space-y-6 sm:space-y-7 animate-card-enter">
             {/* Heinrich Berann Alpine Panorama Hero Card with Blooming Bavarian Geraniums & Peeking Cow */}
             <div className="relative">
               {/* Desktop Maibaum standing beside Landing Hero too! */}
               <div
-                className="hidden lg:block pointer-events-none absolute -left-[92px] top-6 z-20 w-[104px]"
+                className="hidden lg:block pointer-events-none absolute -left-[96px] top-6 z-20 w-[106px]"
                 aria-hidden="true"
               >
                 <img
                   src={assetPath("/art/ui/maibaum.webp")}
                   alt=""
-                  className="w-full h-auto max-h-[370px] object-contain drop-shadow-md animate-maibaum"
+                  className="w-full h-auto max-h-[385px] object-contain drop-shadow-md animate-maibaum"
                 />
               </div>
 
-            <section className="rounded-2xl overflow-visible border-2 border-[#C8B99D] bg-[#FFFDF8] shadow-md relative">
-              <div className="relative aspect-[16/8.6] sm:aspect-[16/7.6] w-full overflow-hidden rounded-t-[14px] bg-[#153B5E]">
+            <section className="rounded-2xl overflow-visible border-2 border-[#C8B99D] heimat-paper shadow-[0_12px_34px_rgba(21,59,94,0.1)] relative">
+              <div className="relative aspect-[16/9] sm:aspect-[16/8.2] w-full overflow-hidden rounded-t-[14px] bg-[#153B5E]">
                 <img
                   src={assetPath("/art/hero-berann-panorama.jpg")}
                   alt={
@@ -862,20 +875,26 @@ export default function StiglGame() {
                       ? "Heinrich Berann-style hand-painted Oberbayern panorama with grazing cows, timber barns, turquoise lakes, spruce forests, and sunlit Alps"
                       : "Handgemaltes Heinrich-Berann-Alpenpanorama von Oberbayern mit grasenden Kühen, Bauernhöfen, Seen, Bergwäldern und sonnigen Alpengipfeln"
                   }
-                  className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.02]"
+                  className="w-full h-full object-cover object-center transition-transform duration-1000 ease-out hover:scale-[1.025]"
                 />
-                {/* Gentle animated soaring eagle across Berann sky */}
+                {/* Gentle animated drifting alpine clouds & soaring golden eagle across Berann sky */}
                 <svg
                   viewBox="0 0 800 180"
-                  className="pointer-events-none absolute top-0 left-0 right-0 w-full h-28"
+                  className="pointer-events-none absolute top-0 left-0 right-0 w-full h-32"
                   aria-hidden="true"
                 >
-                  <g className="map-eagle" fill="#2A1A10" fillOpacity="0.65">
+                  <g className="map-cloud-a" fill="#FFFDF8" fillOpacity="0.38">
+                    <path d="M120 34 C120 26 132 22 141 27 C148 16 168 17 175 27 C185 26 193 33 190 40 L120 40 Z" />
+                  </g>
+                  <g className="map-cloud-b" fill="#FFFDF8" fillOpacity="0.32">
+                    <path d="M600 28 C600 21 610 18 618 22 C624 14 640 14 646 22 C654 21 660 27 658 33 L600 33 Z" />
+                  </g>
+                  <g className="map-eagle" fill="#2A1A10" fillOpacity="0.72">
                     <path d="M510 52 Q518 44 526 51 Q534 44 542 52 Q534 49 526 54 Q518 49 510 52 Z" />
                   </g>
                 </svg>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#10283E]/88 via-[#10283E]/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#10283E]/82 via-[#10283E]/12 to-transparent" />
 
                 <div className="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -938,7 +957,7 @@ export default function StiglGame() {
               </button>
 
               {/* Action Controls & Mode Switcher */}
-              <div className="relative p-4 sm:p-5 space-y-4 overflow-hidden rounded-b-[14px]">
+              <div className="relative p-5 sm:p-6 space-y-5 overflow-hidden rounded-b-[14px]">
                 {/* Subtle Lüftlmalerei bottom corner accents matching Question Cards */}
                 <div className="pointer-events-none absolute bottom-0 left-0 opacity-60">
                   <LueftlCorner size="sm" flipY />
@@ -1020,8 +1039,8 @@ export default function StiglGame() {
                 </div>
 
                 {/* Interactive Musical Wildlife Distance Strip */}
-                <div className="relative z-10 pt-3 border-t border-[#E6DEC8]">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#5D6B78] mb-2">
+                <div className="relative z-10 pt-4 border-t border-[#E6DEC8]">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#5D6B78] mb-3">
                     <span>{ui.rarityLadderTitle}</span>
                     <span className="text-[#9A562E] font-medium">
                       {locale === "en"
@@ -1029,7 +1048,7 @@ export default function StiglGame() {
                         : "Tippe ein Tier an!"}
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
                     {([1, 2, 3, 4, 5, 6] as const).map((tier) => {
                       const m = TIER_META[tier];
                       const isBouncing = bouncedTier === tier;
@@ -1045,7 +1064,7 @@ export default function StiglGame() {
                             playMatchSound(tier, soundMuted);
                             if (tier === 6) triggerConfetti("subtle");
                           }}
-                          className={`flex flex-col items-center rounded-xl p-2 border border-[#D8CCB6]/80 hover:-translate-y-1 hover:shadow-xs transition-all duration-200 cursor-pointer ${
+                          className={`flex flex-col items-center rounded-xl p-2.5 sm:p-3 border border-[#D8CCB6]/85 hover:-translate-y-1.5 hover:shadow-sm transition-all duration-200 cursor-pointer ${
                             isBouncing ? "animate-badge-reveal" : ""
                           }`}
                           style={{ backgroundColor: m.softBgHex }}
@@ -1054,7 +1073,7 @@ export default function StiglGame() {
                             <img
                               src={m.badgeSrc}
                               alt={tierName(tier)}
-                              className="w-11 h-11 object-contain"
+                              className="w-12 h-12 sm:w-13 sm:h-13 object-contain drop-shadow-xs"
                             />
                           )}
                           <span
@@ -1091,7 +1110,7 @@ export default function StiglGame() {
            ============================================================ */}
         {(phase === "playing" || phase === "stage_reveal") &&
           currentQuestion && (
-            <div className="space-y-4 relative">
+            <div className="space-y-6 relative">
               {/* Floating Physics Score Burst */}
               {floatingScore && (
                 <div
@@ -1122,7 +1141,7 @@ export default function StiglGame() {
 
               {/* Question Card OR Stage Wildlife Reveal Card — Bavarian Heimat Edition */}
               {phase === "playing" ? (
-                <div key={currentQuestion.id} className="animate-card-enter pb-4">
+                <div key={currentQuestion.id} className="animate-card-enter pb-5">
                   <BavarianHeimatCard
                     boostArmed={boostArmed}
                     showMaibaum={true}
@@ -1137,22 +1156,29 @@ export default function StiglGame() {
                           : currentScene.labelDe
                         : ""
                     }
+                    meadowCaption={
+                      currentScene
+                        ? locale === "en"
+                          ? currentScene.labelEn
+                          : currentScene.labelDe
+                        : undefined
+                    }
                     onCowClick={handleCowMascotClick}
                     cowBounced={cowBounced}
                   >
-                    <div className="space-y-4">
+                    <div className="space-y-5 sm:space-y-6">
                       {/* Header Row: Village Crest + Stage Pill + Swinging Brass Cowbell Timer */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="space-y-2 flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="space-y-2.5 flex-1 min-w-0">
                           <div className="inline-flex items-center gap-2 flex-wrap">
-                            <span className="px-2.5 py-1 rounded-full bg-[#153B5E] text-[#FFFDF8] text-xs font-bold shadow-xs">
+                            <span className="px-3 py-1 rounded-full bg-[#153B5E] text-[#FFFDF8] text-xs font-bold shadow-xs">
                               {ui.stageOf(stageIndex + 1, 7)}
                             </span>
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#F2EBD9] border border-[#C8B99D] text-xs font-semibold text-[#2C6B43]">
+                            <span className="px-3 py-0.5 rounded-full bg-[#F2EBD9] border border-[#C8B99D] text-xs font-semibold text-[#2C6B43]">
                               {getCategoryLabel(currentQuestion.category, locale)}
                             </span>
                             {boostArmed && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#FFF8E6] border border-[#D4962A]/60 text-[#7C500A] text-[11px] font-bold animate-badge-reveal">
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#FFF8E6] border border-[#D4962A]/60 text-[#7C500A] text-[11px] font-bold animate-badge-reveal">
                                 ⚡{" "}
                                 {locale === "en"
                                   ? "+50% Boost Armed (Tier 4+)"
@@ -1160,58 +1186,47 @@ export default function StiglGame() {
                               </span>
                             )}
                           </div>
-                          <h2 className="font-serif-display text-xl sm:text-2xl font-bold text-[#162C42] leading-snug pr-2">
+                          <h2 className="font-serif-display text-2xl sm:text-[27px] font-bold text-[#153B5E] leading-snug tracking-tight pr-2">
                             {locale === "en"
                               ? currentQuestion.promptEn ?? currentQuestion.prompt
                               : currentQuestion.prompt}
                           </h2>
                         </div>
 
-                        {/* Hanging Swinging Brass Cowbell Timer (Concept #20 & #03) */}
+                        {/* Interactive Hanging Swinging Brass Cowbell Timer */}
                         <CowbellTimer
                           timeLeft={timeLeft}
                           isUrgent={isUrgent}
                           relaxed={gemuetlichMode}
                           relaxedLabel={ui.relaxedPill}
+                          onBellClick={handleBellClick}
+                          bellRingKey={bellRingKey}
                         />
                       </div>
 
                       {/* Compass Hint Callout */}
                       {activeHintText && (
-                        <div className="rounded-xl bg-[#FFF8E6] border border-[#D4962A]/45 px-3.5 py-2 text-xs font-medium text-[#7C500A] flex items-center gap-2 animate-card-enter">
+                        <div className="rounded-xl bg-[#FFF8E6] border border-[#D4962A]/45 px-4 py-2.5 text-xs font-medium text-[#7C500A] flex items-center gap-2 animate-card-enter">
                           <Compass className="h-4 w-4 text-[#D4962A] shrink-0" />
                           <span>{activeHintText}</span>
                         </div>
                       )}
 
-                      {/* Lederhosen Stitched Suede Input Bar + Carved Hirschhorn Submit Button (Concept #06 & #20) */}
+                      {/* Concept 01: Bad Tölz Lüftlmalerei Painted Cartouche Input & Royal Bavarian Navy Ceramic Submit Pill */}
                       <form
                         key={shakeKey}
                         onSubmit={handleSubmitGuess}
-                        className={`space-y-3 ${shakeKey > 0 ? "animate-shake" : ""}`}
+                        className={`space-y-3.5 ${shakeKey > 0 ? "animate-shake" : ""}`}
                       >
-                        <div className="lederhosen-frame rounded-2xl p-2 flex items-center gap-2">
-                          <input
-                            ref={inputRef}
-                            type="text"
-                            value={inputValue}
-                            onChange={(e) => setInputValue(e.target.value)}
-                            placeholder={ui.inputPlaceholder}
-                            autoComplete="off"
-                            autoCorrect="off"
-                            spellCheck={false}
-                            className="relative z-10 flex-1 min-w-0 rounded-xl border border-[#C8B99D] bg-[#FFFDF8] px-4 py-2.5 font-serif-display text-lg font-semibold text-[#162C42] placeholder:text-[#8E877A] placeholder:font-normal focus:bg-white focus:border-[#D4962A] focus:outline-none transition-colors shadow-inner"
-                          />
-                          <button
-                            type="submit"
-                            className="relative z-10 hirschhorn-btn px-4 sm:px-5 py-2.5 rounded-xl font-serif-display font-bold text-sm sm:text-base inline-flex items-center gap-1.5 btn-tactile cursor-pointer shrink-0"
-                          >
-                            <Send className="h-4 w-4 text-[#5E3416]" />
-                            <span>{ui.submit}</span>
-                          </button>
-                        </div>
+                        <LueftlInputBar
+                          inputRef={inputRef}
+                          value={inputValue}
+                          onChange={setInputValue}
+                          placeholder={ui.inputPlaceholder}
+                          submitLabel={ui.submit}
+                        />
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 min-h-[28px]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 px-1 sm:px-3 min-h-[28px]">
                           {wrongMessage ? (
                             <span className="text-xs font-semibold text-[#B83B3B] bg-[#FDF0EE] px-2.5 py-0.5 rounded-full border border-[#B83B3B]/20">
                               {wrongMessage}
@@ -1291,6 +1306,13 @@ export default function StiglGame() {
                           ? currentScene.labelEn
                           : currentScene.labelDe
                         : ""
+                    }
+                    meadowCaption={
+                      currentScene
+                        ? locale === "en"
+                          ? currentScene.labelEn
+                          : currentScene.labelDe
+                        : undefined
                     }
                     accentBorderColor={`${TIER_META[lastResult.tier].accentHex}90`}
                   >
@@ -1642,7 +1664,7 @@ export default function StiglGame() {
             />
 
             {/* Detailed 7-Stage Breakdown in Heimat Parchment Frame */}
-            <section className="relative rounded-2xl bg-[#FFFDF8] border-2 border-[#C8B99D] shadow-md overflow-hidden">
+            <section className="relative rounded-2xl heimat-paper border-2 border-[#C8B99D] shadow-[0_10px_30px_rgba(21,59,94,0.08)] overflow-hidden">
               <div className="pointer-events-none absolute top-0 left-0 opacity-65">
                 <LueftlCorner size="sm" />
               </div>

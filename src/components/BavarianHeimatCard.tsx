@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
+import { ArrowRight } from "lucide-react";
 import { assetPath } from "@/lib/assets";
 
 interface BavarianHeimatCardProps {
@@ -12,6 +13,7 @@ interface BavarianHeimatCardProps {
   showMeadow?: boolean;
   meadowSrc?: string;
   meadowAlt?: string;
+  meadowCaption?: string;
   accentBorderColor?: string;
   onCowClick?: () => void;
   cowBounced?: boolean;
@@ -119,34 +121,168 @@ export function LueftlCorner({
 }
 
 /**
+ * Concept 01: Symmetrical Bad Tölz Lüftlmalerei Floral End-Flourish SVG
+ * flanking the painted cartouche answer pill.
+ */
+function CartoucheEndFlourish({ flipX = false }: { flipX?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 46 84"
+      className="hidden sm:block w-8 h-15 shrink-0 pointer-events-none select-none transition-transform duration-300 group-focus-within/cartouche:scale-105"
+      style={flipX ? { transform: "scaleX(-1)" } : undefined}
+      aria-hidden="true"
+    >
+      {/* Upper gold & cobalt Rococo curl */}
+      <path
+        d="M42 22 C37 9 27 4 23 11 C20 15 25 19 29 15"
+        fill="none"
+        stroke="#C89B3C"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M41 28 C33 17 24 19 21 26"
+        fill="none"
+        stroke="#3B6F9F"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      {/* Lower gold & cobalt Rococo curl */}
+      <path
+        d="M42 62 C37 75 27 80 23 73 C20 69 25 65 29 69"
+        fill="none"
+        stroke="#C89B3C"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M41 56 C33 67 24 65 21 58"
+        fill="none"
+        stroke="#3B6F9F"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      {/* Tiny alpine leaves & upper/lower flower buds */}
+      <path d="M27 32 Q19 25 14 27 Q18 33 27 32 Z" fill="#6F8C63" />
+      <path d="M27 52 Q19 59 14 57 Q18 51 27 52 Z" fill="#6F8C63" />
+      <ellipse cx="14" cy="24" rx="2.8" ry="4.5" fill="#FFFDF8" stroke="#9B917E" strokeWidth="0.7" transform="rotate(-24 14 24)" />
+      <ellipse cx="14" cy="60" rx="2.8" ry="4.5" fill="#FFFDF8" stroke="#9B917E" strokeWidth="0.7" transform="rotate(24 14 60)" />
+      {/* Center Painted Edelweiss Blossom */}
+      <g transform="translate(15 42)">
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+          <ellipse
+            key={deg}
+            cx="0"
+            cy="-6.2"
+            rx="2.1"
+            ry="5"
+            fill="#FFFDF8"
+            stroke="#9B917E"
+            strokeWidth="0.7"
+            transform={`rotate(${deg})`}
+          />
+        ))}
+        <circle cx="0" cy="0" r="2.9" fill="#E6B234" stroke="#9A6814" strokeWidth="0.7" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Concept 01 — Bad Tölz Lüftlmalerei Painted Cartouche Answer Input & Ceramic Royal Navy Submit Pill.
+ */
+export function LueftlInputBar({
+  inputRef,
+  value,
+  onChange,
+  placeholder,
+  submitLabel,
+}: {
+  inputRef: RefObject<HTMLInputElement | null>;
+  value: string;
+  onChange: (val: string) => void;
+  placeholder: string;
+  submitLabel: string;
+}) {
+  return (
+    <div className="group/cartouche flex items-center justify-center gap-0.5 sm:gap-1 py-1">
+      <CartoucheEndFlourish />
+
+      <div className="lueftl-cartouche-bar flex-1 min-w-0">
+        <div className="lueftl-cartouche-inner flex items-center gap-2 pl-4 sm:pl-6 pr-1.5 py-1.5">
+          <input
+            ref={inputRef}
+            type="text"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            className="flex-1 min-w-0 bg-transparent py-2 sm:py-2.5 font-serif-display text-lg sm:text-xl font-semibold text-[#153B5E] placeholder:text-[#988F80] placeholder:font-normal focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="group/btn lueftl-submit-btn px-4 sm:px-6 py-2.5 sm:py-3 rounded-full font-serif-display font-bold text-sm sm:text-base inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <span>{submitLabel}</span>
+            <ArrowRight className="h-4 w-4 text-[#F3D283] transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+          </button>
+        </div>
+      </div>
+
+      <CartoucheEndFlourish flipX />
+    </div>
+  );
+}
+
+/**
  * Interactive Hanging Brass Cowbell (Kuhglocke) 25-Second Timer (Concepts #03 & #20).
+ * Clickable to ring a genuine Alpine cowbell chime!
  */
 export function CowbellTimer({
   timeLeft,
   isUrgent,
   relaxed,
   relaxedLabel,
+  onBellClick,
+  bellRingKey = 0,
 }: {
   timeLeft: number;
   isUrgent: boolean;
   relaxed: boolean;
   relaxedLabel: string;
+  onBellClick?: () => void;
+  bellRingKey?: number;
 }) {
   if (relaxed) {
     return (
-      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EBF5ED] border border-[#2C6B43]/35 text-[#1D5432] text-xs font-bold shadow-xs shrink-0">
+      <button
+        type="button"
+        onClick={onBellClick}
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EBF5ED] border border-[#2C6B43]/35 text-[#1D5432] text-xs font-bold shadow-xs shrink-0 hover:bg-[#DFF0E3] transition-colors cursor-pointer"
+        title="🔔 Kling-Klang!"
+      >
         <span>🌿</span>
         <span>{relaxedLabel}</span>
-      </div>
+      </button>
     );
   }
 
   return (
-    <div
-      className={`relative w-16 h-18 shrink-0 flex flex-col items-center justify-start select-none ${
-        isUrgent ? "animate-cowbell-urgent" : "animate-cowbell"
+    <button
+      key={bellRingKey > 0 ? `ring-${bellRingKey}` : "idle"}
+      type="button"
+      onClick={onBellClick}
+      className={`relative w-16 h-18 shrink-0 flex flex-col items-center justify-start select-none cursor-pointer focus:outline-none hover:scale-105 transition-transform ${
+        isUrgent
+          ? "animate-cowbell-urgent"
+          : bellRingKey > 0
+            ? "animate-cowbell-ring"
+            : "animate-cowbell"
       }`}
-      title={`${timeLeft}s`}
+      title={`${timeLeft}s · 🔔`}
+      aria-label={`Timer ${timeLeft} seconds — click to ring cowbell`}
     >
       <svg viewBox="0 0 64 74" className="w-full h-full drop-shadow-sm">
         <defs>
@@ -237,7 +373,7 @@ export function CowbellTimer({
       >
         {timeLeft}s
       </span>
-    </div>
+    </button>
   );
 }
 
@@ -248,17 +384,20 @@ export function CowbellTimer({
 export function CountrysideVignette({
   src,
   alt = "",
+  caption,
   className = "",
-  maxHeightClass = "max-h-[185px] sm:max-h-[225px]",
+  maxHeightClass = "max-h-[205px] sm:max-h-[250px]",
 }: {
   src: string;
   alt?: string;
+  caption?: string;
   className?: string;
   maxHeightClass?: string;
 }) {
   return (
     <div
-      className={`relative z-10 w-full px-3 sm:px-5 pb-3 sm:pb-4 pointer-events-none select-none ${className}`}
+      key={src}
+      className={`relative z-10 w-full px-4 sm:px-7 pb-4 sm:pb-5 pointer-events-none select-none animate-scene-bloom ${className}`}
     >
       <div className="relative w-full overflow-hidden">
         <img
@@ -276,6 +415,13 @@ export function CountrysideVignette({
           }}
         />
       </div>
+      {caption && (
+        <div className="text-right pr-2 sm:pr-4 -mt-1">
+          <span className="font-serif-display italic text-[11px] tracking-wide text-[#8C7E68]/90">
+            ✦ {caption}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -289,6 +435,7 @@ export default function BavarianHeimatCard({
   showMeadow = true,
   meadowSrc = "/art/ui/card-meadow.webp",
   meadowAlt = "",
+  meadowCaption,
   accentBorderColor,
   onCowClick,
   cowBounced = false,
@@ -298,20 +445,20 @@ export default function BavarianHeimatCard({
       {/* Concept #15: Blue-and-White Bavarian Maibaum Pole with 6 Guild Shields (desktop side rail) */}
       {showMaibaum && (
         <div
-          className="hidden lg:block pointer-events-none absolute -left-[92px] -top-6 bottom-0 z-20 w-[108px] flex items-end"
+          className="hidden lg:block pointer-events-none absolute -left-[96px] -top-5 bottom-0 z-20 w-[108px] flex items-end"
           aria-hidden="true"
         >
           <img
             src={assetPath("/art/ui/maibaum.webp")}
             alt=""
-            className="w-full h-auto max-h-[375px] object-contain drop-shadow-md animate-maibaum"
+            className="w-full h-auto max-h-[385px] object-contain drop-shadow-md animate-maibaum"
           />
         </div>
       )}
 
-      {/* Main Warm Parchment Heimat Card */}
+      {/* Main Warm Cotton-Parchment Heimat Card */}
       <section
-        className={`relative rounded-2xl bg-[#FFFDF8] border-2 shadow-md transition-all overflow-visible ${
+        className={`relative rounded-2xl heimat-paper border-2 shadow-[0_10px_30px_rgba(21,59,94,0.08)] transition-all duration-300 overflow-visible ${
           boostArmed
             ? "border-[#D4962A] ring-4 ring-[#FFD86B]/40"
             : "border-[#C8B99D]"
@@ -341,11 +488,11 @@ export default function BavarianHeimatCard({
           <button
             type="button"
             onClick={onCowClick}
-            className={`hidden lg:block absolute -right-[78px] top-[102px] z-30 w-24 h-24 cursor-pointer transition-transform hover:scale-110 hover:-rotate-3 focus:outline-none ${
+            className={`hidden lg:block absolute -right-[82px] top-[118px] z-30 w-24 h-24 cursor-pointer transition-transform hover:scale-110 hover:-rotate-3 focus:outline-none ${
               cowBounced ? "animate-badge-reveal" : ""
             }`}
-            title="Muh! 🐄"
-            aria-label="Bavarian cow mascot"
+            title="🔔 Muh! Kling-Klang! 🐄"
+            aria-label="Bavarian cow mascot — click to ring cowbell"
           >
             <img
               src={assetPath("/art/ui/peeking-cow.webp")}
@@ -355,8 +502,8 @@ export default function BavarianHeimatCard({
           </button>
         )}
 
-        {/* Inner Content Area */}
-        <div className="relative z-20 px-6 sm:px-9 pt-6 sm:pt-7 pb-3">
+        {/* Generous, Airy Inner Content Area */}
+        <div className="relative z-20 px-7 sm:px-11 pt-7 sm:pt-9 pb-4 sm:pb-5">
           {children}
         </div>
 
@@ -365,8 +512,9 @@ export default function BavarianHeimatCard({
           <CountrysideVignette
             src={meadowSrc}
             alt={meadowAlt}
-            className="-mt-4 sm:-mt-7 pb-5 sm:pb-6"
-            maxHeightClass="max-h-[180px] sm:max-h-[218px]"
+            caption={meadowCaption}
+            className="-mt-1 sm:-mt-3 pb-6 sm:pb-8"
+            maxHeightClass="max-h-[205px] sm:max-h-[250px]"
           />
         )}
 

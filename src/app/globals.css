@@ -35,42 +35,78 @@ h3, .font-display {
   font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* Lederhosen stitched tan leather input frame (Concept #06 / #20) */
-.lederhosen-frame {
-  background: linear-gradient(180deg, #a66838 0%, #864d24 100%);
-  border: 2px solid #5e3416;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 232, 198, 0.35),
-    0 3px 10px rgba(45, 24, 10, 0.22);
-  position: relative;
-}
-.lederhosen-frame::before {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border-radius: 11px;
-  border: 1.5px dashed rgba(246, 224, 186, 0.65);
-  pointer-events: none;
+/* Tactile heavyweight cotton-rag watercolor paper grain for Heimat cards & modals */
+.heimat-paper {
+  background-color: #fffdf8;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.72), transparent 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
 }
 
-/* Carved natural staghorn (Hirschhorn) Submit button (Concept #06 / #20) */
-.hirschhorn-btn {
-  background: linear-gradient(180deg, #fbf4e4 0%, #e7d3ae 55%, #cbb082 100%);
-  border: 2px solid #5e3416;
-  color: #162c42;
+/* Concept 01: Bad Tölz Lüftlmalerei Painted Cartouche Input Bar */
+.lueftl-cartouche-bar {
+  position: relative;
+  border-radius: 9999px;
+  padding: 4px;
+  background: linear-gradient(180deg, #5d8cb8 0%, #3b6f9f 55%, #2b5882 100%);
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.8),
-    inset 0 -3px 5px rgba(94, 52, 22, 0.35),
-    0 2px 5px rgba(22, 44, 66, 0.25);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    0 2px 10px rgba(21, 59, 94, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+  transition:
+    box-shadow 0.28s cubic-bezier(0.05, 0.7, 0.1, 1),
+    transform 0.28s cubic-bezier(0.05, 0.7, 0.1, 1);
 }
-.hirschhorn-btn:hover {
-  background: linear-gradient(180deg, #fffaf0 0%, #f0dfc0 55%, #d6bc8f 100%);
+.lueftl-cartouche-bar:focus-within {
+  box-shadow:
+    0 0 0 4px rgba(212, 150, 42, 0.22),
+    0 6px 20px rgba(21, 59, 94, 0.16);
+}
+.lueftl-cartouche-inner {
+  position: relative;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fffefb 0%, #fbf7ee 100%);
+  border: 1.5px solid #c9a456;
+  box-shadow:
+    inset 0 2px 5px rgba(21, 59, 94, 0.06),
+    0 0 0 2px #fffdf8;
+}
+
+/* Concept 01: Ceramic Royal Bavarian Navy Gold-Rimmed Submit Pill */
+.lueftl-submit-btn {
+  background: linear-gradient(180deg, #1d4e7a 0%, #153b5e 52%, #0e2a45 100%);
+  border: 2px solid #c9a456;
+  color: #fffdf8;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 245, 214, 0.35),
+    inset 0 -2px 4px rgba(7, 20, 34, 0.45),
+    0 2px 8px rgba(14, 42, 69, 0.28);
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+.lueftl-submit-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 245, 214, 0.45),
+    0 4px 14px rgba(21, 59, 94, 0.34);
+}
+.lueftl-submit-btn:active {
+  transform: translateY(1px) scale(0.975);
 }
 
 @keyframes cowbellSwing {
   0%, 100% { transform: rotate(-4deg); }
   50% { transform: rotate(4deg); }
+}
+@keyframes cowbellRing {
+  0% { transform: rotate(0deg) scale(1); }
+  15% { transform: rotate(-16deg) scale(1.08); }
+  35% { transform: rotate(15deg) scale(1.06); }
+  55% { transform: rotate(-10deg) scale(1.03); }
+  75% { transform: rotate(7deg) scale(1.01); }
+  100% { transform: rotate(0deg) scale(1); }
 }
 @keyframes cowbellUrgent {
   0%, 100% { transform: rotate(-11deg); }
@@ -80,10 +116,18 @@ h3, .font-display {
   0%, 100% { transform: rotate(-0.8deg); }
   50% { transform: rotate(0.8deg); }
 }
+@keyframes sceneBloom {
+  0% { opacity: 0; transform: translateY(8px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 
 .animate-cowbell {
   transform-origin: 50% 8%;
   animation: cowbellSwing 3.4s ease-in-out infinite;
+}
+.animate-cowbell-ring {
+  transform-origin: 50% 8%;
+  animation: cowbellRing 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .animate-cowbell-urgent {
   transform-origin: 50% 8%;
@@ -92,6 +136,9 @@ h3, .font-display {
 .animate-maibaum {
   transform-origin: 50% 100%;
   animation: maibaumSway 5.5s ease-in-out infinite;
+}
+.animate-scene-bloom {
+  animation: sceneBloom 0.62s cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
 }
 
 /* Soft organic watercolor edge fade into #FFFDF8 card parchment */
@@ -355,8 +402,10 @@ h3, .font-display {
   .map-cloud-b,
   .map-eagle,
   .animate-cowbell,
+  .animate-cowbell-ring,
   .animate-cowbell-urgent,
-  .animate-maibaum {
+  .animate-maibaum,
+  .animate-scene-bloom {
     animation: none !important;
   }
   .btn-tactile:hover,

@@ -448,7 +448,7 @@ export default function BavariaRouteMap({
   const totalPois = CARTOONY_POIS.length;
 
   return (
-    <div className="rounded-2xl border-2 border-[#C8B99D] bg-[#FFFDF8] overflow-hidden shadow-md">
+    <div className="rounded-2xl border-2 border-[#C8B99D] heimat-paper overflow-hidden shadow-[0_10px_30px_rgba(21,59,94,0.08)]">
       {/* Warm Berann Parchment Map Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#F2EBD9] border-b border-[#D8CCB6]">
         <div className="flex items-center gap-2 min-w-0">

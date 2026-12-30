@@ -38,7 +38,7 @@ export default function StatsModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md rounded-2xl bg-[#FFFDF8] border-2 border-[#C8B99D] overflow-hidden shadow-2xl animate-card-enter"
+        className="relative w-full max-w-md rounded-2xl heimat-paper border-2 border-[#C8B99D] overflow-hidden shadow-2xl animate-card-enter"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Berann Alpine Navy Header */}
