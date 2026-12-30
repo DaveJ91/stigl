@@ -241,6 +241,45 @@ export function CowbellTimer({
   );
 }
 
+/**
+ * Seamless watercolor Bavarian countryside vignette that fades organically
+ * on all 4 sides into the warm #FFFDF8 parchment card with zero hard borders.
+ */
+export function CountrysideVignette({
+  src,
+  alt = "",
+  className = "",
+  maxHeightClass = "max-h-[185px] sm:max-h-[225px]",
+}: {
+  src: string;
+  alt?: string;
+  className?: string;
+  maxHeightClass?: string;
+}) {
+  return (
+    <div
+      className={`relative z-10 w-full px-3 sm:px-5 pb-3 sm:pb-4 pointer-events-none select-none ${className}`}
+    >
+      <div className="relative w-full overflow-hidden">
+        <img
+          src={assetPath(src)}
+          alt={alt}
+          aria-hidden={!alt}
+          className={`w-full h-auto ${maxHeightClass} object-contain object-bottom block mx-auto watercolor-vignette-mask`}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to right, #FFFDF8 0%, rgba(255,253,248,0) 8%, rgba(255,253,248,0) 92%, #FFFDF8 100%), linear-gradient(to bottom, rgba(255,253,248,0.5) 0%, rgba(255,253,248,0) 10%, rgba(255,253,248,0) 84%, #FFFDF8 100%)",
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export default function BavarianHeimatCard({
   children,
   boostArmed = false,
@@ -321,16 +360,14 @@ export default function BavarianHeimatCard({
           {children}
         </div>
 
-        {/* Concept #11 & #20: Built-In Painted Bavarian Countryside Vignette (rotates across 7 unique scenes) */}
+        {/* Concept #11 & #20: Built-In Painted Bavarian Countryside Vignette fading seamlessly into #FFFDF8 */}
         {showMeadow && (
-          <div className="relative z-10 w-full overflow-hidden rounded-b-[14px] -mt-4 sm:-mt-8 pointer-events-none select-none">
-            <img
-              src={assetPath(meadowSrc)}
-              alt={meadowAlt}
-              aria-hidden={!meadowAlt}
-              className="w-full h-auto max-h-[185px] sm:max-h-[225px] object-contain object-bottom block mx-auto"
-            />
-          </div>
+          <CountrysideVignette
+            src={meadowSrc}
+            alt={meadowAlt}
+            className="-mt-4 sm:-mt-7 pb-5 sm:pb-6"
+            maxHeightClass="max-h-[180px] sm:max-h-[218px]"
+          />
         )}
 
         {/* Concept #05: Blooming Bavarian Red Geraniums, Edelweiss & Gentian Cluster */}

@@ -94,6 +94,18 @@ h3, .font-display {
   animation: maibaumSway 5.5s ease-in-out infinite;
 }
 
+/* Soft organic watercolor edge fade into #FFFDF8 card parchment */
+.watercolor-vignette-mask {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%);
+  mask-composite: intersect;
+}
+
 .font-mono-num {
   font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-variant-numeric: tabular-nums;

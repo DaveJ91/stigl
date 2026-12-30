@@ -5,7 +5,10 @@ import { assetPath } from "@/lib/assets";
 import { TIER_META, WOLPERTINGER_META } from "@/lib/tiers";
 import type { Locale, RarityTier } from "@/types/game";
 import { getUi, TIER_EN } from "@/lib/i18n";
-import { LueftlCorner } from "@/components/BavarianHeimatCard";
+import {
+  CountrysideVignette,
+  LueftlCorner,
+} from "@/components/BavarianHeimatCard";
 
 interface HowToPlayModalProps {
   locale: Locale;
@@ -157,14 +160,11 @@ export default function HowToPlayModal({
           </div>
 
           {/* Painted Bavarian Spruce Woods & Wooden Stigl Vignette Footer */}
-          <div className="w-full overflow-hidden -mt-3 pointer-events-none select-none">
-            <img
-              src={assetPath("/art/ui/scene-woods.webp")}
-              alt=""
-              aria-hidden="true"
-              className="w-full h-auto max-h-[125px] object-contain object-bottom block mx-auto"
-            />
-          </div>
+          <CountrysideVignette
+            src="/art/ui/scene-woods.webp"
+            className="-mt-3 pb-3"
+            maxHeightClass="max-h-[125px]"
+          />
         </div>
       </div>
     </div>

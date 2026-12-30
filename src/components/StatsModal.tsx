@@ -6,7 +6,10 @@ import { assetPath } from "@/lib/assets";
 import { TIER_META, WOLPERTINGER_META } from "@/lib/tiers";
 import { getUi, TIER_EN } from "@/lib/i18n";
 import { ACHIEVEMENTS, getRankProgress } from "@/lib/gamification";
-import { LueftlCorner } from "@/components/BavarianHeimatCard";
+import {
+  CountrysideVignette,
+  LueftlCorner,
+} from "@/components/BavarianHeimatCard";
 
 interface StatsModalProps {
   stats: PlayerStats;
@@ -244,14 +247,11 @@ export default function StatsModal({
           </div>
 
           {/* Painted Alpine Summit & Gipfelkreuz Vignette Footer */}
-          <div className="w-full overflow-hidden -mt-2 pointer-events-none select-none">
-            <img
-              src={assetPath("/art/ui/scene-gipfel-alpen.webp")}
-              alt=""
-              aria-hidden="true"
-              className="w-full h-auto max-h-[125px] object-contain object-bottom block mx-auto"
-            />
-          </div>
+          <CountrysideVignette
+            src="/art/ui/scene-gipfel-alpen.webp"
+            className="-mt-3 pb-3"
+            maxHeightClass="max-h-[125px]"
+          />
         </div>
       </div>
     </div>

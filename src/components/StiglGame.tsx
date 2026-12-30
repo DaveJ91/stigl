@@ -79,6 +79,7 @@ import ConfettiCanvas from "@/components/ConfettiCanvas";
 import StiglLogo from "@/components/StiglLogo";
 import MountainProgressBar from "@/components/MountainProgressBar";
 import BavarianHeimatCard, {
+  CountrysideVignette,
   CowbellTimer,
   LueftlCorner,
 } from "@/components/BavarianHeimatCard";
@@ -1751,14 +1752,11 @@ export default function StiglGame() {
               </div>
               </div>
               {/* Painted Allgäu Farmhouse & Cows Countryside Vignette Footer */}
-              <div className="w-full overflow-hidden -mt-2 pointer-events-none select-none">
-                <img
-                  src={assetPath("/art/ui/scene-allgaeu-farm.webp")}
-                  alt=""
-                  aria-hidden="true"
-                  className="w-full h-auto max-h-[160px] object-contain object-bottom block mx-auto"
-                />
-              </div>
+              <CountrysideVignette
+                src="/art/ui/scene-allgaeu-farm.webp"
+                className="-mt-2 pb-4"
+                maxHeightClass="max-h-[160px]"
+              />
             </section>
           </div>
         )}

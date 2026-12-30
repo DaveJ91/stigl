@@ -5,7 +5,10 @@ import type { CompletedRun, DailyPuzzle, Locale } from "@/types/game";
 import { assetPath } from "@/lib/assets";
 import { getRouteById } from "@/data/routes";
 import { getUi } from "@/lib/i18n";
-import { LueftlCorner } from "@/components/BavarianHeimatCard";
+import {
+  CountrysideVignette,
+  LueftlCorner,
+} from "@/components/BavarianHeimatCard";
 
 interface ArchiveModalProps {
   puzzles: DailyPuzzle[];
@@ -163,14 +166,11 @@ export default function ArchiveModal({
           </div>
 
           {/* Painted Bavarian Village & Maibaum Vignette Footer */}
-          <div className="w-full overflow-hidden -mt-2 pointer-events-none select-none">
-            <img
-              src={assetPath("/art/ui/scene-dorf-maibaum.webp")}
-              alt=""
-              aria-hidden="true"
-              className="w-full h-auto max-h-[125px] object-contain object-bottom block mx-auto"
-            />
-          </div>
+          <CountrysideVignette
+            src="/art/ui/scene-dorf-maibaum.webp"
+            className="-mt-2 pb-3"
+            maxHeightClass="max-h-[125px]"
+          />
         </div>
       </div>
     </div>
