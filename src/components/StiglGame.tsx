@@ -145,7 +145,6 @@ export default function StiglGame() {
   const [displayKm, setDisplayKm] = useState(0);
   const [floatingScore, setFloatingScore] = useState<FloatingScore | null>(null);
   const [bouncedTier, setBouncedTier] = useState<number | null>(null);
-  const [cowBounced, setCowBounced] = useState(false);
   const [bellRingKey, setBellRingKey] = useState(0);
   const [toastBanner, setToastBanner] = useState<string | null>(null);
 
@@ -688,21 +687,14 @@ export default function StiglGame() {
       )
     : ui.summitReached;
 
-  const handleCowMascotClick = () => {
-    setCowBounced(false);
-    window.requestAnimationFrame(() => setCowBounced(true));
+  const handleBellClick = () => {
     setBellRingKey((k) => k + 1);
     playCowbellSound(soundMuted, false);
     showToast(
       locale === "en"
-        ? "🔔 Kling-Klang! Greetings from the Alm! 🐄"
-        : "🔔 Kling-Klang! Grüße von der Alm! 🐄"
+        ? "🔔 Kling-Klang! Greetings from the Alm!"
+        : "🔔 Kling-Klang! Grüße von der Alm!"
     );
-  };
-
-  const handleBellClick = () => {
-    setBellRingKey((k) => k + 1);
-    playCowbellSound(soundMuted, false);
   };
 
   return (
@@ -732,7 +724,7 @@ export default function StiglGame() {
 
       {/* Top Heinrich Berann Parchment & Alpine Navy Header */}
       <header className="sticky top-0 z-40 bg-[#FFFDF8]/95 backdrop-blur-md border-b border-[#D8CCB6]">
-        <div className="max-w-3xl mx-auto px-3 sm:px-4 h-[68px] sm:h-[74px] flex items-center justify-between gap-2">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-[68px] sm:h-[74px] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => {
@@ -845,29 +837,16 @@ export default function StiglGame() {
         </div>
       </header>
 
-      {/* Main Content Container — Generous Alpine Breathing Room */}
-      <main className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-4 sm:px-5 py-6 sm:py-10 space-y-6 sm:space-y-7">
+      {/* Main Content Container — Generous Wide Desktop Alpine Proportions */}
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-7">
         {/* ============================================================
             LANDING / DAILY BRIEFING
            ============================================================ */}
         {phase === "landing" && (
           <div className="space-y-6 sm:space-y-7 animate-card-enter">
-            {/* Heinrich Berann Alpine Panorama Hero Card with Blooming Bavarian Geraniums & Peeking Cow */}
-            <div className="relative">
-              {/* Desktop Maibaum standing beside Landing Hero too! */}
-              <div
-                className="hidden lg:block pointer-events-none absolute -left-[96px] top-6 z-20 w-[106px]"
-                aria-hidden="true"
-              >
-                <img
-                  src={assetPath("/art/ui/maibaum.webp")}
-                  alt=""
-                  className="w-full h-auto max-h-[385px] object-contain drop-shadow-md animate-maibaum"
-                />
-              </div>
-
+            {/* Heinrich Berann Alpine Panorama Hero Card with Blooming Bavarian Geraniums */}
             <section className="rounded-2xl overflow-visible border-2 border-[#C8B99D] heimat-paper shadow-[0_12px_34px_rgba(21,59,94,0.1)] relative">
-              <div className="relative aspect-[16/9] sm:aspect-[16/8.2] w-full overflow-hidden rounded-t-[14px] bg-[#153B5E]">
+              <div className="relative aspect-[16/8.8] sm:aspect-[16/7.4] w-full overflow-hidden rounded-t-[14px] bg-[#153B5E]">
                 <img
                   src={assetPath("/art/hero-berann-panorama.jpg")}
                   alt={
@@ -935,26 +914,9 @@ export default function StiglGame() {
                   src={assetPath("/art/ui/flowers-cluster.webp")}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none select-none absolute -bottom-3 right-2 sm:right-4 w-32 sm:w-44 h-auto drop-shadow-md z-20"
+                  className="pointer-events-none select-none absolute -bottom-3 right-3 sm:right-5 w-32 sm:w-44 h-auto drop-shadow-md z-20"
                 />
               </div>
-
-              {/* Peeking Simmental Cow mascot greeting players on the Hero card edge */}
-              <button
-                type="button"
-                onClick={handleCowMascotClick}
-                className={`hidden sm:block absolute -right-7 top-[44%] z-30 w-22 h-22 cursor-pointer transition-transform hover:scale-110 hover:-rotate-3 focus:outline-none ${
-                  cowBounced ? "animate-badge-reveal" : ""
-                }`}
-                title="Servus! Muh! 🐄"
-                aria-label="Bavarian cow mascot"
-              >
-                <img
-                  src={assetPath("/art/ui/peeking-cow.webp")}
-                  alt=""
-                  className="w-full h-full object-contain drop-shadow-md scale-x-[-1]"
-                />
-              </button>
 
               {/* Action Controls & Mode Switcher */}
               <div className="relative p-5 sm:p-6 space-y-5 overflow-hidden rounded-b-[14px]">
@@ -1092,7 +1054,6 @@ export default function StiglGame() {
                 </div>
               </div>
             </section>
-            </div>
 
             {/* Preview of Today's Berann Panorama Map */}
             <BavariaRouteMap
@@ -1144,8 +1105,6 @@ export default function StiglGame() {
                 <div key={currentQuestion.id} className="animate-card-enter pb-5">
                   <BavarianHeimatCard
                     boostArmed={boostArmed}
-                    showMaibaum={true}
-                    showCow={true}
                     showFlowers={true}
                     showMeadow={true}
                     meadowSrc={currentScene?.src}
@@ -1163,8 +1122,6 @@ export default function StiglGame() {
                           : currentScene.labelDe
                         : undefined
                     }
-                    onCowClick={handleCowMascotClick}
-                    cowBounced={cowBounced}
                   >
                     <div className="space-y-5 sm:space-y-6">
                       {/* Header Row: Village Crest + Stage Pill + Swinging Brass Cowbell Timer */}
@@ -1295,8 +1252,6 @@ export default function StiglGame() {
                 lastResult && (
                   <div className="animate-card-enter pb-4">
                   <BavarianHeimatCard
-                    showMaibaum={true}
-                    showCow={false}
                     showFlowers={true}
                     showMeadow={true}
                     meadowSrc={currentScene?.src}
@@ -1464,20 +1419,8 @@ export default function StiglGame() {
            ============================================================ */}
         {phase === "finished" && (
           <div className="space-y-5 animate-card-enter">
-            {/* Hero Result Card with Berann Panorama Backdrop, Maibaum & Blooming Flowers */}
-            <div className="relative">
-              <div
-                className="hidden lg:block pointer-events-none absolute -left-[92px] -top-4 z-20 w-[104px]"
-                aria-hidden="true"
-              >
-                <img
-                  src={assetPath("/art/ui/maibaum.webp")}
-                  alt=""
-                  className="w-full h-auto max-h-[340px] object-contain drop-shadow-md animate-maibaum"
-                />
-              </div>
-
-            <section className="rounded-2xl bg-[#153B5E] text-[#FFFDF8] p-5 sm:p-6 space-y-5 shadow-md relative overflow-visible border-2 border-[#C8B99D]">
+            {/* Hero Result Card with Berann Panorama Backdrop & Blooming Flowers */}
+            <section className="rounded-2xl bg-[#153B5E] text-[#FFFDF8] p-5 sm:p-7 space-y-5 shadow-md relative overflow-visible border-2 border-[#C8B99D]">
               <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[14px]">
                 <img
                   src={assetPath("/art/hero-berann-panorama.jpg")}
@@ -1651,7 +1594,6 @@ export default function StiglGame() {
               </div>
               </div>
             </section>
-            </div>
 
             {/* Full Completed Route Map */}
             <BavariaRouteMap

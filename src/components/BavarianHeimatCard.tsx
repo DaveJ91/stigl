@@ -7,16 +7,12 @@ import { assetPath } from "@/lib/assets";
 interface BavarianHeimatCardProps {
   children: ReactNode;
   boostArmed?: boolean;
-  showMaibaum?: boolean;
-  showCow?: boolean;
   showFlowers?: boolean;
   showMeadow?: boolean;
   meadowSrc?: string;
   meadowAlt?: string;
   meadowCaption?: string;
   accentBorderColor?: string;
-  onCowClick?: () => void;
-  cowBounced?: boolean;
 }
 
 /**
@@ -429,33 +425,15 @@ export function CountrysideVignette({
 export default function BavarianHeimatCard({
   children,
   boostArmed = false,
-  showMaibaum = true,
-  showCow = true,
   showFlowers = true,
   showMeadow = true,
   meadowSrc = "/art/ui/card-meadow.webp",
   meadowAlt = "",
   meadowCaption,
   accentBorderColor,
-  onCowClick,
-  cowBounced = false,
 }: BavarianHeimatCardProps) {
   return (
     <div className="relative">
-      {/* Concept #15: Blue-and-White Bavarian Maibaum Pole with 6 Guild Shields (desktop side rail) */}
-      {showMaibaum && (
-        <div
-          className="hidden lg:block pointer-events-none absolute -left-[96px] -top-5 bottom-0 z-20 w-[108px] flex items-end"
-          aria-hidden="true"
-        >
-          <img
-            src={assetPath("/art/ui/maibaum.webp")}
-            alt=""
-            className="w-full h-auto max-h-[385px] object-contain drop-shadow-md animate-maibaum"
-          />
-        </div>
-      )}
-
       {/* Main Warm Cotton-Parchment Heimat Card */}
       <section
         className={`relative rounded-2xl heimat-paper border-2 shadow-[0_10px_30px_rgba(21,59,94,0.08)] transition-all duration-300 overflow-visible ${
@@ -469,7 +447,7 @@ export default function BavarianHeimatCard({
             : undefined
         }
       >
-        {/* Concept #01 & #20: Four Bad Tölz Lüftlmalerei Scrollwork & Edelweiss Corners */}
+        {/* Four Bad Tölz Lüftlmalerei Scrollwork & Edelweiss Corners */}
         <div className="pointer-events-none absolute top-0 left-0 z-10">
           <LueftlCorner />
         </div>
@@ -483,42 +461,23 @@ export default function BavarianHeimatCard({
           <LueftlCorner flipX flipY />
         </div>
 
-        {/* Concept #01 & #05: Friendly Peeking Simmental Cow with Brass Cowbell */}
-        {showCow && (
-          <button
-            type="button"
-            onClick={onCowClick}
-            className={`hidden lg:block absolute -right-[82px] top-[118px] z-30 w-24 h-24 cursor-pointer transition-transform hover:scale-110 hover:-rotate-3 focus:outline-none ${
-              cowBounced ? "animate-badge-reveal" : ""
-            }`}
-            title="🔔 Muh! Kling-Klang! 🐄"
-            aria-label="Bavarian cow mascot — click to ring cowbell"
-          >
-            <img
-              src={assetPath("/art/ui/peeking-cow.webp")}
-              alt=""
-              className="w-full h-full object-contain drop-shadow-md scale-x-[-1]"
-            />
-          </button>
-        )}
-
         {/* Generous, Airy Inner Content Area */}
-        <div className="relative z-20 px-7 sm:px-11 pt-7 sm:pt-9 pb-4 sm:pb-5">
+        <div className="relative z-20 px-7 sm:px-12 pt-7 sm:pt-9 pb-4 sm:pb-5">
           {children}
         </div>
 
-        {/* Concept #11 & #20: Built-In Painted Bavarian Countryside Vignette fading seamlessly into #FFFDF8 */}
+        {/* Built-In Painted Bavarian Countryside Vignette fading seamlessly into #FFFDF8 */}
         {showMeadow && (
           <CountrysideVignette
             src={meadowSrc}
             alt={meadowAlt}
             caption={meadowCaption}
             className="-mt-1 sm:-mt-3 pb-6 sm:pb-8"
-            maxHeightClass="max-h-[205px] sm:max-h-[250px]"
+            maxHeightClass="max-h-[215px] sm:max-h-[275px]"
           />
         )}
 
-        {/* Concept #05: Blooming Bavarian Red Geraniums, Edelweiss & Gentian Cluster */}
+        {/* Blooming Bavarian Red Geraniums, Edelweiss & Gentian Cluster */}
         {showFlowers && (
           <img
             src={assetPath("/art/ui/flowers-cluster.webp")}

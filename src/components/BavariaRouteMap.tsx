@@ -565,7 +565,7 @@ export default function BavariaRouteMap({
       {/* Interactive Geo-Referenced Heinrich Berann Panorama Map Container */}
       <div
         className={`relative w-full transition-all duration-300 overflow-hidden ${activeCfg.filterClass} ${
-          expanded ? "h-[460px] sm:h-[540px]" : "h-[320px] sm:h-[385px]"
+          expanded ? "h-[480px] sm:h-[580px]" : "h-[330px] sm:h-[420px]"
         }`}
       >
         <div ref={containerRef} className="w-full h-full" />
