@@ -52,6 +52,7 @@ export function getDefaultStats(): PlayerStats {
     wolpertingerCount: 0,
     perfectRuns: 0,
     fastestAnswerMs: null,
+    discoveredPois: [],
     unlockedAchievements: [],
     tierHistogram: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
   };
@@ -178,6 +179,36 @@ export function saveCompletedRun(run: CompletedRun): {
     }
   }
   return { stats, newlyUnlocked };
+}
+
+export function recordDiscoveredPoi(poiId: string): {
+  stats: PlayerStats;
+  isNew: boolean;
+  unlockedExplorer: boolean;
+} {
+  const stats = loadStats();
+  const prev = new Set(stats.discoveredPois ?? []);
+  const isNew = !prev.has(poiId);
+  let unlockedExplorer = false;
+
+  if (isNew) {
+    prev.add(poiId);
+    stats.discoveredPois = Array.from(prev);
+    const ach = new Set(stats.unlockedAchievements ?? []);
+    if (stats.discoveredPois.length >= 5 && !ach.has("map_explorer")) {
+      ach.add("map_explorer");
+      stats.unlockedAchievements = Array.from(ach);
+      unlockedExplorer = true;
+    }
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+      } catch {
+        // ignore
+      }
+    }
+  }
+  return { stats, isNew, unlockedExplorer };
 }
 
 export function buildShareText(

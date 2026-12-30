@@ -75,6 +75,7 @@ export interface StageResult {
   attempts: number;
   answerTimeMs?: number;
   usedHint?: boolean;
+  boostedBonusKm?: number;
 }
 
 export interface CompletedRun {
@@ -97,7 +98,8 @@ export type AchievementId =
   | "lightning_fast"
   | "no_fog"
   | "streak_three"
-  | "marathon_500";
+  | "marathon_500"
+  | "map_explorer";
 
 export interface PlayerStats {
   gamesPlayed: number;
@@ -110,6 +112,7 @@ export interface PlayerStats {
   wolpertingerCount: number;
   perfectRuns: number;
   fastestAnswerMs: number | null;
+  discoveredPois: string[];
   unlockedAchievements: AchievementId[];
   tierHistogram: Record<RarityTier, number>;
 }

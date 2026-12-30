@@ -116,6 +116,14 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     descDe: "Über 500 Gesamtkilometer gewandert",
     descEn: "Hiked over 500 total kilometres",
   },
+  {
+    id: "map_explorer",
+    emoji: "🗺️",
+    titleDe: "Bayern-Entdecker",
+    titleEn: "Bavaria Explorer",
+    descDe: "5 illustrierte Orte auf der Karte entdeckt",
+    descEn: "Discovered 5 illustrated landmarks on the map",
+  },
 ];
 
 export function evaluateNewAchievements(
@@ -150,6 +158,7 @@ export function evaluateNewAchievements(
   grant("wolpertinger", run.earnedWolpertinger || stats.wolpertingerCount >= 1);
   grant("streak_three", stats.currentStreak >= 3 || stats.bestStreak >= 3);
   grant("marathon_500", stats.totalKm >= 500);
+  grant("map_explorer", (stats.discoveredPois?.length ?? 0) >= 5);
 
   return newlyUnlocked;
 }

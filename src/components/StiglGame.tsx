@@ -23,6 +23,7 @@ import {
   Timer,
   Volume2,
   VolumeX,
+  Zap,
 } from "lucide-react";
 import {
   createRandomMixPuzzle,
@@ -52,6 +53,7 @@ import {
   loadPrefs,
   loadRuns,
   loadStats,
+  recordDiscoveredPoi,
   saveCompletedRun,
   savePrefs,
 } from "@/lib/storage";
@@ -75,11 +77,12 @@ import HowToPlayModal from "@/components/HowToPlayModal";
 import ArchiveModal from "@/components/ArchiveModal";
 import ConfettiCanvas from "@/components/ConfettiCanvas";
 import StiglLogo from "@/components/StiglLogo";
+import MountainProgressBar from "@/components/MountainProgressBar";
 
 const BavariaRouteMap = dynamic(() => import("@/components/BavariaRouteMap"), {
   ssr: false,
   loading: () => (
-    <div className="h-[260px] rounded-2xl border border-[#004B87]/15 bg-[#EFF6FC] flex items-center justify-center text-xs text-[#475569]">
+    <div className="h-[280px] rounded-2xl border border-[#004B87]/15 bg-[#EFF6FC] flex items-center justify-center text-xs text-[#475569]">
       Karte von Südbayern wird geladen…
     </div>
   ),
@@ -88,6 +91,12 @@ const BavariaRouteMap = dynamic(() => import("@/components/BavariaRouteMap"), {
 const STAGE_SECONDS = 25;
 
 type Phase = "landing" | "playing" | "stage_reveal" | "finished";
+
+interface FloatingScore {
+  id: number;
+  text: string;
+  accent: string;
+}
 
 export default function StiglGame() {
   const todayDayNumber = useMemo(
@@ -117,14 +126,19 @@ export default function StiglGame() {
   const [comboCount, setComboCount] = useState(0);
   const [hintsLeft, setHintsLeft] = useState(1);
   const [activeHintText, setActiveHintText] = useState<string | null>(null);
+  const [boostsLeft, setBoostsLeft] = useState(1);
+  const [boostArmed, setBoostArmed] = useState(false);
   const [newlyUnlockedIds, setNewlyUnlockedIds] = useState<AchievementId[]>([]);
 
-  // Physics feedback state
+  // Physics & playful feedback state
   const [confettiKey, setConfettiKey] = useState(0);
   const [confettiIntensity, setConfettiIntensity] = useState<
     "subtle" | "medium" | "epic"
   >("medium");
   const [displayKm, setDisplayKm] = useState(0);
+  const [floatingScore, setFloatingScore] = useState<FloatingScore | null>(null);
+  const [bouncedTier, setBouncedTier] = useState<number | null>(null);
+  const [toastBanner, setToastBanner] = useState<string | null>(null);
 
   // UI modals & feedback
   const [showStats, setShowStats] = useState(false);
@@ -174,13 +188,45 @@ export default function StiglGame() {
     [activeResults]
   );
 
+  // Daily Quest evaluated live during the tour
+  const dailyQuest = useMemo(() => {
+    const variant = (puzzle.dayNumber || 1) % 3;
+    if (variant === 1) {
+      const hitRare = activeResults.some((r) => r.tier >= 5);
+      return {
+        text:
+          locale === "en"
+            ? "Quest: Spot a Chamois or Eagle"
+            : "Mission: Gams oder Steinadler finden",
+        done: hitRare,
+      };
+    }
+    if (variant === 2) {
+      const hits = activeResults.filter((r) => r.tier > 0).length;
+      return {
+        text:
+          locale === "en"
+            ? `Quest: 5 stages without fog (${hits}/5)`
+            : `Mission: 5 Treffer ohne Nebel (${hits}/5)`,
+        done: hits >= 5,
+      };
+    }
+    return {
+      text:
+        locale === "en"
+          ? `Quest: Reach 140 km (${Math.min(140, totalKm)}/140)`
+          : `Mission: 140 km erreichen (${Math.min(140, totalKm)}/140)`,
+      done: totalKm >= 140,
+    };
+  }, [puzzle.dayNumber, activeResults, totalKm, locale]);
+
   // Smooth rolling kilometre odometer animation
   useEffect(() => {
     const startVal = displayKmRef.current;
     const endVal = totalKm;
     if (startVal === endVal) return;
 
-    const duration = 620;
+    const duration = 640;
     const t0 = performance.now();
     let rafId = 0;
 
@@ -211,7 +257,13 @@ export default function StiglGame() {
     [route, totalKm]
   );
 
-  const updatePrefs = (patch: Partial<{ gemuetlichMode: boolean; locale: Locale; soundMuted: boolean }>) => {
+  const updatePrefs = (
+    patch: Partial<{
+      gemuetlichMode: boolean;
+      locale: Locale;
+      soundMuted: boolean;
+    }>
+  ) => {
     const next = {
       gemuetlichMode: patch.gemuetlichMode ?? gemuetlichMode,
       locale: patch.locale ?? locale,
@@ -231,8 +283,51 @@ export default function StiglGame() {
     []
   );
 
+  const showToast = useCallback((msg: string) => {
+    setToastBanner(msg);
+    window.setTimeout(() => {
+      setToastBanner((curr) => (curr === msg ? null : curr));
+    }, 3000);
+  }, []);
+
+  const handlePoiDiscovered = useCallback(
+    (poiId: string) => {
+      const { stats: nextStats, isNew, unlockedExplorer } =
+        recordDiscoveredPoi(poiId);
+      setStats(nextStats);
+      if (isNew) {
+        playHintSound(soundMuted);
+        if (unlockedExplorer) {
+          triggerConfetti("epic");
+          showToast(
+            locale === "en"
+              ? "🗺️ Trophy unlocked: Bavaria Explorer (5 map stamps)!"
+              : "🗺️ Trophäe freigeschaltet: Bayern-Entdecker (5 Karten-Stempel)!"
+          );
+        }
+      }
+    },
+    [soundMuted, triggerConfetti, showToast, locale]
+  );
+
   const lockStageResult = useCallback(
-    (result: StageResult) => {
+    (rawResult: StageResult) => {
+      let result = rawResult;
+
+      // Apply Gipfel-Boost if armed on this stage!
+      if (boostArmed) {
+        setBoostArmed(false);
+        setBoostsLeft((b) => Math.max(0, b - 1));
+        if (result.tier >= 4) {
+          const bonus = Math.round(result.distanceKm * 0.5);
+          result = {
+            ...result,
+            distanceKm: result.distanceKm + bonus,
+            boostedBonusKm: bonus,
+          };
+        }
+      }
+
       const nextResults = [...stageResults, result];
       setStageResults(nextResults);
       setLastResult(result);
@@ -244,7 +339,16 @@ export default function StiglGame() {
       if (result.tier > 0) {
         setComboCount((c) => c + 1);
         playMatchSound(result.tier, soundMuted);
-        if (result.tier >= 5) {
+        const tierMeta = TIER_META[result.tier];
+        setFloatingScore({
+          id: Date.now(),
+          text: result.boostedBonusKm
+            ? `⚡ +${result.distanceKm} km GIPFEL-BOOST!`
+            : `${tierMeta.emoji} +${result.distanceKm} km`,
+          accent: result.boostedBonusKm ? "#E2A528" : tierMeta.accentHex,
+        });
+
+        if (result.tier >= 5 || result.boostedBonusKm) {
           triggerConfetti("epic");
         } else if (result.tier >= 3) {
           triggerConfetti("medium");
@@ -283,10 +387,10 @@ export default function StiglGame() {
         }
       }
     },
-    [stageResults, puzzle, gemuetlichMode, soundMuted, triggerConfetti]
+    [stageResults, puzzle, gemuetlichMode, soundMuted, triggerConfetti, boostArmed]
   );
 
-  // 25-second stage timer with urgent last-5s gentle tick
+  // 25-second stage timer
   useEffect(() => {
     if (phase !== "playing" || gemuetlichMode) return;
     if (timeLeft <= 0) {
@@ -327,7 +431,7 @@ export default function StiglGame() {
     soundMuted,
   ]);
 
-  // Auto-focus answer input when entering a stage
+  // Auto-focus answer input
   useEffect(() => {
     if (phase === "playing") {
       stageStartMsRef.current = Date.now();
@@ -335,7 +439,7 @@ export default function StiglGame() {
     }
   }, [phase, stageIndex]);
 
-  // Allow Enter key to advance during stage reveal
+  // Allow Enter to advance during reveal
   useEffect(() => {
     if (phase !== "stage_reveal") return;
     const onKey = (e: KeyboardEvent) => {
@@ -359,6 +463,9 @@ export default function StiglGame() {
     setComboCount(0);
     setHintsLeft(1);
     setActiveHintText(null);
+    setBoostsLeft(1);
+    setBoostArmed(false);
+    setFloatingScore(null);
     setNewlyUnlockedIds([]);
     setExpandedReviewId(null);
     displayKmRef.current = 0;
@@ -395,6 +502,16 @@ export default function StiglGame() {
     setActiveHintText(ui.hintReveal(chosen.label[0].toUpperCase(), cleanLen));
     setHintsLeft((h) => Math.max(0, h - 1));
     playHintSound(soundMuted);
+    inputRef.current?.focus();
+  };
+
+  const handleToggleBoost = () => {
+    if (phase !== "playing" || boostsLeft <= 0) return;
+    setBoostArmed((prev) => {
+      const next = !prev;
+      if (next) playHintSound(soundMuted);
+      return next;
+    });
     inputRef.current?.focus();
   };
 
@@ -461,6 +578,7 @@ export default function StiglGame() {
       setAttempts(0);
       setWrongMessage(null);
       setActiveHintText(null);
+      setBoostArmed(false);
       setTimeLeft(STAGE_SECONDS);
       setPhase("playing");
     } else {
@@ -552,10 +670,24 @@ export default function StiglGame() {
   const tierSubtitle = (t: RarityTier) =>
     locale === "en" ? TIER_EN[t].subtitle : TIER_META[t].subtitle;
 
+  const nextCheckpointText = nextCheckpoint
+    ? ui.kmToNext(
+        Math.max(0, nextCheckpoint.km - totalKm),
+        nextCheckpoint.name
+      )
+    : ui.summitReached;
+
   return (
     <div className="min-h-screen flex flex-col rauten-surface">
       {/* Physics Confetti Overlay */}
       <ConfettiCanvas burstKey={confettiKey} intensity={confettiIntensity} />
+
+      {/* Celebratory Floating Toast */}
+      {toastBanner && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[1400] px-4 py-2.5 rounded-full bg-[#004B87] text-white text-xs font-bold shadow-lg border border-[#FFD65A]/60 animate-card-enter">
+          {toastBanner}
+        </div>
+      )}
 
       {/* Top Bavarian Weiß-Blau Header */}
       <header className="sticky top-0 z-40 bg-white/92 backdrop-blur-md border-b border-[#004B87]/12">
@@ -588,7 +720,7 @@ export default function StiglGame() {
           <div className="flex items-center gap-1.5 shrink-0">
             {hydrated && stats.currentStreak > 0 && (
               <div
-                className="hidden xs:inline-flex sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#FFF2F3] text-[#D94B5A] text-xs font-mono-num font-bold"
+                className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#FFF2F3] text-[#D94B5A] text-xs font-mono-num font-bold"
                 title={ui.streakStat}
               >
                 <Flame className="h-3.5 w-3.5" />
@@ -686,9 +818,24 @@ export default function StiglGame() {
               <div className="relative aspect-[16/8.2] sm:aspect-[16/7.4] w-full overflow-hidden bg-[#004B87]">
                 <img
                   src={assetPath("/art/hero-alpenland.jpg")}
-                  alt="Bayerische Alpenlandschaft mit Frauenkirche, See, Bauernhof, Stigl und Zugspitze"
+                  alt={
+                    locale === "en"
+                      ? "Bavarian Alps storybook landscape with Frauenkirche, lake, farmhouse, wooden Stigl, and Zugspitze"
+                      : "Bayerische Alpenlandschaft mit Frauenkirche, See, Bauernhof, Stigl und Zugspitze"
+                  }
                   className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.02]"
                 />
+                {/* Gentle animated drifting cloud & soaring eagle across hero sky */}
+                <svg
+                  viewBox="0 0 800 180"
+                  className="pointer-events-none absolute top-0 left-0 right-0 w-full h-28"
+                  aria-hidden="true"
+                >
+                  <g className="map-eagle" fill="#2A1A10" fillOpacity="0.65">
+                    <path d="M510 52 Q518 44 526 51 Q534 44 542 52 Q534 49 526 54 Q518 49 510 52 Z" />
+                  </g>
+                </svg>
+
                 <div className="absolute inset-0 bg-gradient-to-t from-[#092742]/92 via-[#092742]/30 to-transparent" />
 
                 <div className="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2">
@@ -794,7 +941,6 @@ export default function StiglGame() {
                       type="button"
                       onClick={handleStartRandomMix}
                       className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#008CD2]/35 bg-[#EFF6FC] hover:bg-[#DCEEFB] text-[#004B87] font-semibold text-sm btn-tactile cursor-pointer"
-                      title="7 zufällige Fragen aus allen 147 Fragen"
                     >
                       <Shuffle className="h-4 w-4 text-[#008CD2]" />
                       {ui.randomTour}
@@ -802,18 +948,35 @@ export default function StiglGame() {
                   </div>
                 </div>
 
-                {/* Wildlife Distance Strip */}
+                {/* Interactive Musical Wildlife Distance Strip */}
                 <div className="pt-3 border-t border-[#004B87]/10">
-                  <div className="text-[11px] font-semibold text-[#64748B] mb-2">
-                    {ui.rarityLadderTitle}
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B] mb-2">
+                    <span>{ui.rarityLadderTitle}</span>
+                    <span className="text-[#008CD2] font-normal">
+                      {locale === "en"
+                        ? "Tap a badge to preview!"
+                        : "Tippe ein Tier an!"}
+                    </span>
                   </div>
                   <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                     {([1, 2, 3, 4, 5, 6] as const).map((tier) => {
                       const m = TIER_META[tier];
+                      const isBouncing = bouncedTier === tier;
                       return (
-                        <div
+                        <button
                           key={tier}
-                          className="flex flex-col items-center rounded-xl p-2 border border-[#004B87]/8 hover:-translate-y-0.5 transition-transform duration-200"
+                          type="button"
+                          onClick={() => {
+                            setBouncedTier(null);
+                            window.requestAnimationFrame(() =>
+                              setBouncedTier(tier)
+                            );
+                            playMatchSound(tier, soundMuted);
+                            if (tier === 6) triggerConfetti("subtle");
+                          }}
+                          className={`flex flex-col items-center rounded-xl p-2 border border-[#004B87]/10 hover:-translate-y-1 hover:shadow-xs transition-all duration-200 cursor-pointer ${
+                            isBouncing ? "animate-badge-reveal" : ""
+                          }`}
                           style={{ backgroundColor: m.softBgHex }}
                         >
                           {m.badgeSrc && (
@@ -832,7 +995,7 @@ export default function StiglGame() {
                           <span className="font-mono-num text-[11px] font-semibold text-[#475569]">
                             +{m.distanceKm} km
                           </span>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -840,11 +1003,13 @@ export default function StiglGame() {
               </div>
             </section>
 
-            {/* Preview of Today's Real Illustrated Map */}
+            {/* Preview of Today's Cartoony Illustrated Map with 18 Animated POIs */}
             <BavariaRouteMap
               route={route}
               currentKm={savedRun ? savedRun.totalKm : 0}
               locale={locale}
+              onPoiDiscovered={handlePoiDiscovered}
+              discoveredPoiIds={stats.discoveredPois ?? []}
             />
           </div>
         )}
@@ -854,83 +1019,44 @@ export default function StiglGame() {
            ============================================================ */}
         {(phase === "playing" || phase === "stage_reveal") &&
           currentQuestion && (
-            <div className="space-y-4">
-              {/* Top 7-Stage Progress, Combo & Rolling Distance Odometer */}
-              <div className="rounded-2xl bg-white border border-[#004B87]/12 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-1.5">
-                  {puzzle.questions.map((q, idx) => {
-                    const res = stageResults[idx];
-                    const isCurrent = idx === stageIndex;
-                    const meta = res ? TIER_META[res.tier] : null;
-                    return (
-                      <div
-                        key={q.id}
-                        className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-mono-num font-bold transition-all duration-300 ${
-                          res
-                            ? "border border-[#004B87]/15 scale-100"
-                            : isCurrent
-                              ? "bg-[#004B87] text-white ring-4 ring-[#008CD2]/20 scale-105"
-                              : "bg-[#EFF6FC] text-[#64748B]"
-                        }`}
-                        style={
-                          meta
-                            ? { backgroundColor: meta.softBgHex }
-                            : undefined
-                        }
-                        title={
-                          res
-                            ? `${tierName(res.tier)} (+${res.distanceKm} km)`
-                            : ui.stageOf(idx + 1, 7)
-                        }
-                      >
-                        {res ? (
-                          meta?.badgeSrc ? (
-                            <img
-                              src={meta.badgeSrc}
-                              alt={tierName(res.tier)}
-                              className="w-6 h-6 object-contain"
-                            />
-                          ) : (
-                            <span>{meta?.emoji}</span>
-                          )
-                        ) : (
-                          idx + 1
-                        )}
-                      </div>
-                    );
-                  })}
-
-                  {comboCount >= 2 && (
-                    <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF2F3] text-[#D94B5A] text-[11px] font-bold animate-badge-reveal">
-                      <Flame className="h-3 w-3" />
-                      {ui.comboLabel(comboCount)}
-                    </span>
-                  )}
+            <div className="space-y-4 relative">
+              {/* Floating Physics Score Burst */}
+              {floatingScore && (
+                <div
+                  key={floatingScore.id}
+                  className="pointer-events-none fixed left-1/2 top-44 z-[1300] px-4 py-1.5 rounded-full bg-white shadow-lg border-2 font-display font-bold text-lg animate-float-score"
+                  style={{
+                    borderColor: floatingScore.accent,
+                    color: floatingScore.accent,
+                  }}
+                >
+                  {floatingScore.text}
                 </div>
+              )}
 
-                <div className="text-right">
-                  <div className="font-mono-num text-lg font-bold text-[#004B87] leading-none">
-                    {displayKm}{" "}
-                    <span className="text-xs font-medium text-[#64748B]">
-                      / {route.maxKm} km
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-[#475569] mt-0.5">
-                    {nextCheckpoint
-                      ? ui.kmToNext(
-                          Math.max(0, nextCheckpoint.km - totalKm),
-                          nextCheckpoint.name
-                        )
-                      : ui.summitReached}
-                  </div>
-                </div>
-              </div>
+              {/* Cartoon Alpine Ridge 7-Stage Progress & Daily Quest */}
+              <MountainProgressBar
+                puzzle={puzzle}
+                stageIndex={stageIndex}
+                stageResults={stageResults}
+                displayKm={displayKm}
+                maxKm={route.maxKm}
+                nextCheckpointText={nextCheckpointText}
+                comboCount={comboCount}
+                questText={dailyQuest.text}
+                questDone={dailyQuest.done}
+                locale={locale}
+              />
 
               {/* Question Card OR Stage Wildlife Reveal Card */}
               {phase === "playing" ? (
                 <section
                   key={currentQuestion.id}
-                  className="rounded-2xl bg-white border border-[#004B87]/15 p-5 sm:p-6 shadow-sm space-y-4 animate-card-enter"
+                  className={`rounded-2xl bg-white border-2 p-5 sm:p-6 shadow-sm space-y-4 animate-card-enter transition-colors ${
+                    boostArmed
+                      ? "border-[#E2A528] ring-4 ring-[#FFD65A]/25"
+                      : "border-[#004B87]/15"
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1.5">
@@ -941,6 +1067,14 @@ export default function StiglGame() {
                         <span className="text-xs font-semibold text-[#008CD2]">
                           {getCategoryLabel(currentQuestion.category, locale)}
                         </span>
+                        {boostArmed && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#FFF8E6] border border-[#E2A528]/50 text-[#8C5B0A] text-[11px] font-bold animate-badge-reveal">
+                            ⚡{" "}
+                            {locale === "en"
+                              ? "+50% Boost Armed (Tier 4+)"
+                              : "+50% Gipfel-Boost aktiv (ab Mankei)"}
+                          </span>
+                        )}
                       </div>
                       <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0F2438] leading-snug">
                         {locale === "en"
@@ -997,7 +1131,7 @@ export default function StiglGame() {
                     )}
                   </div>
 
-                  {/* Compass Hint Callout (when triggered) */}
+                  {/* Compass Hint Callout */}
                   {activeHintText && (
                     <div className="rounded-xl bg-[#FFF8E6] border border-[#E2A528]/35 px-3.5 py-2 text-xs font-medium text-[#8C5B0A] flex items-center gap-2 animate-card-enter">
                       <Compass className="h-4 w-4 text-[#E2A528] shrink-0" />
@@ -1032,7 +1166,7 @@ export default function StiglGame() {
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 min-h-[26px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 min-h-[28px]">
                       {wrongMessage ? (
                         <span className="text-xs font-medium text-[#D94B5A]">
                           {wrongMessage}
@@ -1043,14 +1177,39 @@ export default function StiglGame() {
                         </span>
                       )}
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        {/* Gipfel-Boost Powerup (1x per tour) */}
+                        <button
+                          type="button"
+                          onClick={handleToggleBoost}
+                          disabled={boostsLeft <= 0}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                            boostArmed
+                              ? "bg-[#E2A528] text-white shadow-xs cursor-pointer"
+                              : boostsLeft > 0
+                                ? "bg-[#FFF8E6] text-[#8C5B0A] border border-[#E2A528]/40 hover:bg-[#FDEFC6] cursor-pointer"
+                                : "bg-[#F1F5F9] text-[#CBD5E1] cursor-not-allowed"
+                          }`}
+                          title={
+                            locale === "en"
+                              ? "Risk/Reward: +50% km if you hit Alpine Marmot, Chamois or Golden Eagle!"
+                              : "Risiko-Bonus: +50 % km bei Mankei, Gams oder Steinadler!"
+                          }
+                        >
+                          <Zap className="h-3.5 w-3.5" />
+                          {locale === "en"
+                            ? `Boost (${boostsLeft})`
+                            : `Gipfel-Boost (${boostsLeft})`}
+                        </button>
+
+                        {/* Compass Hint Lifeline (1x per tour) */}
                         <button
                           type="button"
                           onClick={handleUseHint}
                           disabled={hintsLeft <= 0 || Boolean(activeHintText)}
                           className={`inline-flex items-center gap-1 text-xs font-semibold transition-colors ${
                             hintsLeft > 0 && !activeHintText
-                              ? "text-[#8C5B0A] hover:text-[#004B87] cursor-pointer"
+                              ? "text-[#004B87] hover:text-[#008CD2] cursor-pointer"
                               : "text-[#CBD5E1] cursor-not-allowed"
                           }`}
                         >
@@ -1073,30 +1232,50 @@ export default function StiglGame() {
               ) : (
                 lastResult && (
                   <section
-                    className="rounded-2xl border-2 p-5 sm:p-6 shadow-sm space-y-4 bg-white animate-card-enter"
+                    className="rounded-2xl border-2 p-5 sm:p-6 shadow-sm space-y-4 bg-white animate-card-enter overflow-hidden relative"
                     style={{
-                      borderColor: `${TIER_META[lastResult.tier].accentHex}66`,
+                      borderColor: `${TIER_META[lastResult.tier].accentHex}70`,
                     }}
                   >
                     <div className="flex flex-col sm:flex-row items-center gap-4">
-                      {/* Animated Illustrated Wildlife Badge */}
+                      {/* Animated Illustrated Wildlife Badge + Rotating Golden Sunburst for Rare Tiers! */}
                       <div
-                        className="h-24 w-24 rounded-2xl flex items-center justify-center shrink-0 animate-badge-reveal"
+                        className="relative h-26 w-26 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden"
                         style={{
                           backgroundColor: TIER_META[lastResult.tier].softBgHex,
                         }}
                       >
-                        {TIER_META[lastResult.tier].badgeSrc ? (
-                          <img
-                            src={TIER_META[lastResult.tier].badgeSrc!}
-                            alt={tierName(lastResult.tier)}
-                            className="w-20 h-20 object-contain"
-                          />
-                        ) : (
-                          <span className="text-4xl">
-                            {TIER_META[lastResult.tier].emoji}
-                          </span>
+                        {lastResult.tier >= 5 && (
+                          <svg
+                            viewBox="0 0 120 120"
+                            className="absolute inset-0 w-full h-full animate-sunburst opacity-35"
+                            aria-hidden="true"
+                          >
+                            {Array.from({ length: 12 }).map((_, i) => (
+                              <polygon
+                                key={i}
+                                points="60,60 54,4 66,4"
+                                fill={
+                                  lastResult.tier === 6 ? "#E2A528" : "#008CD2"
+                                }
+                                transform={`rotate(${i * 30} 60 60)`}
+                              />
+                            ))}
+                          </svg>
                         )}
+                        <div className="relative z-10 animate-badge-reveal">
+                          {TIER_META[lastResult.tier].badgeSrc ? (
+                            <img
+                              src={TIER_META[lastResult.tier].badgeSrc!}
+                              alt={tierName(lastResult.tier)}
+                              className="w-21 h-21 object-contain"
+                            />
+                          ) : (
+                            <span className="text-4xl">
+                              {TIER_META[lastResult.tier].emoji}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       <div className="flex-1 text-center sm:text-left space-y-1">
@@ -1112,6 +1291,11 @@ export default function StiglGame() {
                             {tierName(lastResult.tier)} ·{" "}
                             {tierSubtitle(lastResult.tier)}
                           </span>
+                          {lastResult.boostedBonusKm && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#E2A528] text-white text-[11px] font-bold">
+                              ⚡ +{lastResult.boostedBonusKm} km Boost!
+                            </span>
+                          )}
                           {lastResult.answerTimeMs !== undefined &&
                             lastResult.tier > 0 &&
                             lastResult.answerTimeMs < 4000 && (
@@ -1182,11 +1366,13 @@ export default function StiglGame() {
                 )
               )}
 
-              {/* Live Smooth Road-Gliding Illustrated Bavaria Map */}
+              {/* Live Smooth Road-Gliding Cartoony Illustrated Map */}
               <BavariaRouteMap
                 route={route}
-                currentKm={totalKm}
+                currentKm={Math.min(route.maxKm, totalKm)}
                 locale={locale}
+                onPoiDiscovered={handlePoiDiscovered}
+                discoveredPoiIds={stats.discoveredPois ?? []}
               />
             </div>
           )}
@@ -1225,7 +1411,7 @@ export default function StiglGame() {
                   </p>
                 </div>
 
-                {/* Wolpertinger Special Trophy if unlocked */}
+                {/* Wolpertinger Special Trophy */}
                 {earnedWolpertinger && (
                   <div className="flex items-center gap-2.5 rounded-xl bg-white/12 border border-[#FFD65A]/45 px-3.5 py-2.5 animate-badge-reveal">
                     <img
@@ -1359,9 +1545,11 @@ export default function StiglGame() {
             {/* Full Completed Route Map */}
             <BavariaRouteMap
               route={route}
-              currentKm={totalKm}
+              currentKm={Math.min(route.maxKm, totalKm)}
               locale={locale}
               expandedDefault={true}
+              onPoiDiscovered={handlePoiDiscovered}
+              discoveredPoiIds={stats.discoveredPois ?? []}
             />
 
             {/* Detailed 7-Stage Breakdown */}
@@ -1424,6 +1612,7 @@ export default function StiglGame() {
                               {res.matchedLabel ?? ui.noMatch}
                             </strong>{" "}
                             · {tierName(res.tier)}
+                            {res.boostedBonusKm ? " ⚡" : ""}
                           </div>
                         </div>
                         <div

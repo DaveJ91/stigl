@@ -140,26 +140,109 @@ h1, h2, h3, .font-display {
   background: #e9efe4;
 }
 
-/* Warm hand-tinted illustrated atlas color grading */
-.stigl-map-atlas .leaflet-tile-pane {
-  filter: saturate(1.16) contrast(1.03) brightness(1.01);
+/* Warm cartoony storybook atlas color grading */
+.stigl-map-storybook .leaflet-tile-pane {
+  filter: saturate(1.48) contrast(1.08) brightness(1.04) sepia(0.06);
 }
 .stigl-map-topo .leaflet-tile-pane {
-  filter: saturate(1.12) sepia(0.07) contrast(1.02);
+  filter: saturate(1.18) sepia(0.06) contrast(1.04);
 }
 .stigl-map-wander .leaflet-tile-pane {
-  filter: saturate(1.08) contrast(1.02);
+  filter: saturate(1.14) contrast(1.03);
+}
+
+/* Animated marching gold trail along real Bavarian roads */
+@keyframes marchTrail {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+.stigl-marching-trail {
+  animation: marchTrail 1.4s linear infinite;
+}
+
+/* Cartoon POI idle micro-animations */
+@keyframes poiBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes poiSail {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50% { transform: translateY(-2.5px) rotate(3deg); }
+}
+@keyframes poiWiggle {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes poiSparkle {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 2px 4px rgba(15,36,56,0.32)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 0 8px rgba(255,214,90,0.85)); }
+}
+@keyframes mapCloudA {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(42px); }
+}
+@keyframes mapCloudB {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(-36px); }
+}
+@keyframes mapEagle {
+  0%, 100% { transform: translate(0px, 0px) rotate(-3deg); }
+  50% { transform: translate(45px, -10px) rotate(4deg); }
+}
+@keyframes sunburstSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes floatScore {
+  0% { transform: translate(-50%, 6px) scale(0.7); opacity: 0; }
+  20% { transform: translate(-50%, -18px) scale(1.12); opacity: 1; }
+  80% { transform: translate(-50%, -44px) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -62px) scale(0.92); opacity: 0; }
+}
+
+.poi-bob-slow { animation: poiBob 3.6s ease-in-out infinite; }
+.poi-sail { animation: poiSail 3.1s ease-in-out infinite; }
+.poi-wiggle { animation: poiWiggle 2.8s ease-in-out infinite; }
+.poi-sparkle { animation: poiSparkle 2.9s ease-in-out infinite; }
+.map-cloud-a { animation: mapCloudA 20s ease-in-out infinite; }
+.map-cloud-b { animation: mapCloudB 24s ease-in-out infinite; }
+.map-eagle { animation: mapEagle 11s ease-in-out infinite; }
+.animate-sunburst { animation: sunburstSpin 14s linear infinite; }
+.animate-float-score { animation: floatScore 1.35s cubic-bezier(0.05, 0.7, 0.1, 1) forwards; }
+
+.stigl-poi-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.stigl-poi-check {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #2e8b57;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .stigl-landmark-pin {
   background: transparent;
   border: none;
-  filter: drop-shadow(0 2px 4px rgba(15, 36, 56, 0.32));
+  filter: drop-shadow(0 3px 5px rgba(15, 36, 56, 0.34));
   transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .stigl-landmark-pin:hover {
-  transform: scale(1.2);
-  z-index: 900 !important;
+  transform: scale(1.26) translateY(-2px);
+  z-index: 950 !important;
 }
 
 .leaflet-popup-content-wrapper {
@@ -173,7 +256,17 @@ h1, h2, h3, .font-display {
   .animate-card-enter,
   .animate-urgent,
   .animate-float,
-  .stigl-wayfinder-ring {
+  .animate-sunburst,
+  .animate-float-score,
+  .stigl-wayfinder-ring,
+  .stigl-marching-trail,
+  .poi-bob-slow,
+  .poi-sail,
+  .poi-wiggle,
+  .poi-sparkle,
+  .map-cloud-a,
+  .map-cloud-b,
+  .map-eagle {
     animation: none !important;
   }
   .btn-tactile:hover,
