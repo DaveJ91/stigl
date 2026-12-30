@@ -874,7 +874,7 @@ export default function StiglGame() {
                       ? "Heinrich Berann-style hand-painted Oberbayern panorama with grazing cows, timber barns, turquoise lakes, spruce forests, and sunlit Alps"
                       : "Handgemaltes Heinrich-Berann-Alpenpanorama von Oberbayern mit grasenden Kühen, Bauernhöfen, Seen, Bergwäldern und sonnigen Alpengipfeln"
                   }
-                  className="w-full h-full object-cover object-center transition-transform duration-1000 ease-out hover:scale-[1.025]"
+                  className="w-full h-full object-cover object-center animate-panorama-breathe"
                 />
                 {/* Gentle animated drifting alpine clouds & soaring golden eagle across Berann sky */}
                 <svg
@@ -929,13 +929,17 @@ export default function StiglGame() {
                   </p>
                 </div>
 
-                {/* Lush Bavarian Geraniums, Edelweiss & Gentian Flower Swag on right balcony corner */}
-                <img
-                  src={assetPath("/art/ui/flowers-cluster.webp")}
-                  alt=""
+                {/* Lush Bavarian Geraniums, Edelweiss & Gentian Flower Swag swaying gently in the breeze */}
+                <div
                   aria-hidden="true"
-                  className="pointer-events-none select-none absolute -bottom-3 right-3 sm:right-5 w-32 sm:w-44 h-auto drop-shadow-md z-20"
-                />
+                  className="pointer-events-none select-none absolute -bottom-3 right-3 sm:right-5 w-32 sm:w-44 z-20"
+                >
+                  <img
+                    src={assetPath("/art/ui/flowers-cluster.webp")}
+                    alt=""
+                    className="w-full h-auto drop-shadow-md animate-flower-breeze"
+                  />
+                </div>
               </div>
 
               {/* Action Controls & Mode Switcher */}
@@ -1055,7 +1059,8 @@ export default function StiglGame() {
                             <img
                               src={m.badgeSrc}
                               alt={tierName(tier)}
-                              className="w-12 h-12 sm:w-13 sm:h-13 object-contain drop-shadow-xs"
+                              className="w-12 h-12 sm:w-13 sm:h-13 object-contain drop-shadow-xs animate-wildlife-idle"
+                              style={{ animationDelay: `${tier * 0.45}s` }}
                             />
                           )}
                           <span
@@ -1312,7 +1317,7 @@ export default function StiglGame() {
                                 <img
                                   src={TIER_META[lastResult.tier].badgeSrc!}
                                   alt={tierName(lastResult.tier)}
-                                  className="w-21 h-21 object-contain"
+                                  className="w-21 h-21 object-contain animate-wildlife-idle"
                                 />
                               ) : (
                                 <span className="text-4xl">
@@ -1438,12 +1443,16 @@ export default function StiglGame() {
                   className="w-full h-full object-cover opacity-22 mix-blend-luminosity"
                 />
               </div>
-              <img
-                src={assetPath("/art/ui/flowers-cluster.webp")}
-                alt=""
+              <div
                 aria-hidden="true"
-                className="pointer-events-none select-none absolute -bottom-5 right-4 z-30 w-36 sm:w-44 h-auto drop-shadow-md"
-              />
+                className="pointer-events-none select-none absolute -bottom-5 right-4 z-30 w-36 sm:w-44"
+              >
+                <img
+                  src={assetPath("/art/ui/flowers-cluster.webp")}
+                  alt=""
+                  className="w-full h-auto drop-shadow-md animate-flower-breeze"
+                />
+              </div>
               <div className="relative z-10 space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">

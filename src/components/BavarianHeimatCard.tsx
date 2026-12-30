@@ -81,29 +81,31 @@ export function LueftlCorner({
       {/* Spruce leaves */}
       <path d="M26 26 Q38 30 43 41 Q31 38 26 26 Z" fill="#2C6B43" />
       <path d="M28 24 Q42 20 50 26 Q38 29 28 24 Z" fill="#4E8A44" />
-      {/* Painted White Edelweiss blossom in the corner */}
-      <g transform="translate(26 26)">
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-          <ellipse
-            key={deg}
+      {/* Painted White Edelweiss blossom in the corner (gently breathing in the alpine air) */}
+      <g className="animate-edelweiss-breathe">
+        <g transform="translate(26 26)">
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="0"
+              cy="-6.5"
+              rx="2.3"
+              ry="5.2"
+              fill="#FFFDF8"
+              stroke="#9E9480"
+              strokeWidth="0.7"
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          <circle
             cx="0"
-            cy="-6.5"
-            rx="2.3"
-            ry="5.2"
-            fill="#FFFDF8"
-            stroke="#9E9480"
-            strokeWidth="0.7"
-            transform={`rotate(${deg})`}
+            cy="0"
+            r="3.1"
+            fill="#E6B234"
+            stroke="#9A6814"
+            strokeWidth="0.8"
           />
-        ))}
-        <circle
-          cx="0"
-          cy="0"
-          r="3.1"
-          fill="#E6B234"
-          stroke="#9A6814"
-          strokeWidth="0.8"
-        />
+        </g>
       </g>
       {/* Tiny Cobalt Alpine Gentian Bud */}
       <path
@@ -164,21 +166,23 @@ function CartoucheEndFlourish({ flipX = false }: { flipX?: boolean }) {
       <ellipse cx="14" cy="24" rx="2.8" ry="4.5" fill="#FFFDF8" stroke="#9B917E" strokeWidth="0.7" transform="rotate(-24 14 24)" />
       <ellipse cx="14" cy="60" rx="2.8" ry="4.5" fill="#FFFDF8" stroke="#9B917E" strokeWidth="0.7" transform="rotate(24 14 60)" />
       {/* Center Painted Edelweiss Blossom */}
-      <g transform="translate(15 42)">
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-          <ellipse
-            key={deg}
-            cx="0"
-            cy="-6.2"
-            rx="2.1"
-            ry="5"
-            fill="#FFFDF8"
-            stroke="#9B917E"
-            strokeWidth="0.7"
-            transform={`rotate(${deg})`}
-          />
-        ))}
-        <circle cx="0" cy="0" r="2.9" fill="#E6B234" stroke="#9A6814" strokeWidth="0.7" />
+      <g className="animate-edelweiss-breathe" style={{ transformOrigin: "15px 42px" }}>
+        <g transform="translate(15 42)">
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="0"
+              cy="-6.2"
+              rx="2.1"
+              ry="5"
+              fill="#FFFDF8"
+              stroke="#9B917E"
+              strokeWidth="0.7"
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="2.9" fill="#E6B234" stroke="#9A6814" strokeWidth="0.7" />
+        </g>
       </g>
     </svg>
   );
@@ -404,7 +408,7 @@ export function CountrysideVignette({
           src={assetPath(src)}
           alt={alt}
           aria-hidden={!alt}
-          className={`w-full h-auto ${maxHeightClass} object-contain object-bottom block mx-auto watercolor-vignette-mask`}
+          className={`w-full h-auto ${maxHeightClass} object-contain object-bottom block mx-auto watercolor-vignette-mask animate-meadow-breeze`}
         />
         <div
           aria-hidden="true"
@@ -481,14 +485,18 @@ export default function BavarianHeimatCard({
           />
         )}
 
-        {/* Blooming Bavarian Red Geraniums, Edelweiss & Gentian Cluster */}
+        {/* Blooming Bavarian Red Geraniums, Edelweiss & Gentian Cluster swaying softly in the alpine breeze */}
         {showFlowers && (
-          <img
-            src={assetPath("/art/ui/flowers-cluster.webp")}
-            alt=""
+          <div
             aria-hidden="true"
-            className="pointer-events-none select-none absolute -bottom-5 left-1/2 -translate-x-1/2 z-30 w-40 sm:w-52 h-auto drop-shadow-md"
-          />
+            className="pointer-events-none select-none absolute -bottom-5 left-1/2 -translate-x-1/2 z-30 w-40 sm:w-52"
+          >
+            <img
+              src={assetPath("/art/ui/flowers-cluster.webp")}
+              alt=""
+              className="w-full h-auto drop-shadow-md animate-flower-breeze"
+            />
+          </div>
         )}
       </section>
     </div>

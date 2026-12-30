@@ -137,6 +137,54 @@ h3, .font-display {
   animation: cowbellUrgent 0.42s ease-in-out infinite;
   will-change: transform;
 }
+@keyframes flowerBreeze {
+  0%, 100% { transform: rotate(-1.3deg) skewX(-0.8deg) translate3d(0, 0, 0); }
+  28% { transform: rotate(1.15deg) skewX(0.75deg) translate3d(1.5px, -0.5px, 0); }
+  55% { transform: rotate(-0.55deg) skewX(-0.3deg) translate3d(-0.6px, 0, 0); }
+  78% { transform: rotate(0.95deg) skewX(0.6deg) translate3d(1px, -0.4px, 0); }
+}
+@keyframes meadowBreeze {
+  0%, 100% { transform: scale(1.004) translate3d(0, 0, 0) skewX(0deg); }
+  33% { transform: scale(1.014, 1.008) translate3d(2px, -1px, 0) skewX(0.42deg); }
+  66% { transform: scale(1.01, 1.005) translate3d(-1.5px, -0.5px, 0) skewX(-0.32deg); }
+}
+@keyframes edelweissBreathe {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(1.6deg) scale(1.02); }
+}
+@keyframes panoramaBreathe {
+  0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+  50% { transform: scale(1.055) translate3d(-8px, -4px, 0); }
+}
+@keyframes wildlifeIdle {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -2.5px, 0) rotate(1.1deg); }
+}
+
+.animate-flower-breeze {
+  transform-origin: 50% 92%;
+  animation: flowerBreeze 6.4s ease-in-out infinite;
+  will-change: transform;
+}
+.animate-meadow-breeze {
+  transform-origin: 50% 100%;
+  animation: meadowBreeze 11.5s ease-in-out infinite;
+  will-change: transform;
+}
+.animate-edelweiss-breathe {
+  transform-origin: 26px 26px;
+  animation: edelweissBreathe 7.2s ease-in-out infinite;
+  will-change: transform;
+}
+.animate-panorama-breathe {
+  animation: panoramaBreathe 24s ease-in-out infinite;
+  will-change: transform;
+}
+.animate-wildlife-idle {
+  animation: wildlifeIdle 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
 .animate-scene-bloom {
   animation: sceneBloom 0.56s cubic-bezier(0.05, 0.7, 0.1, 1) both;
   will-change: transform, opacity;
@@ -413,7 +461,12 @@ h3, .font-display {
   .animate-cowbell-ring,
   .animate-cowbell-urgent,
   .animate-scene-bloom,
-  .animate-stage-swap {
+  .animate-stage-swap,
+  .animate-flower-breeze,
+  .animate-meadow-breeze,
+  .animate-edelweiss-breathe,
+  .animate-panorama-breathe,
+  .animate-wildlife-idle {
     animation: none !important;
   }
   .btn-tactile:hover,
