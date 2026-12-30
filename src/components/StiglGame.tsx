@@ -82,8 +82,8 @@ import MountainProgressBar from "@/components/MountainProgressBar";
 const BavariaRouteMap = dynamic(() => import("@/components/BavariaRouteMap"), {
   ssr: false,
   loading: () => (
-    <div className="h-[280px] rounded-2xl border border-[#004B87]/15 bg-[#EFF6FC] flex items-center justify-center text-xs text-[#475569]">
-      Karte von Südbayern wird geladen…
+    <div className="h-[340px] rounded-2xl border-2 border-[#C8B99D] bg-[#F2EBD9] flex items-center justify-center text-xs text-[#4E5F6E]">
+      Heinrich-Berann-Panoramakarte wird geladen…
     </div>
   ),
 });
@@ -684,13 +684,13 @@ export default function StiglGame() {
 
       {/* Celebratory Floating Toast */}
       {toastBanner && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[1400] px-4 py-2.5 rounded-full bg-[#004B87] text-white text-xs font-bold shadow-lg border border-[#FFD65A]/60 animate-card-enter">
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[1400] px-4 py-2.5 rounded-full bg-[#153B5E] text-[#FFFDF8] text-xs font-bold shadow-lg border border-[#FFD86B]/70 animate-card-enter">
           {toastBanner}
         </div>
       )}
 
-      {/* Top Bavarian Weiß-Blau Header */}
-      <header className="sticky top-0 z-40 bg-white/92 backdrop-blur-md border-b border-[#004B87]/12">
+      {/* Top Heinrich Berann Parchment & Alpine Navy Header */}
+      <header className="sticky top-0 z-40 bg-[#FFFDF8]/94 backdrop-blur-md border-b border-[#D8CCB6]">
         <div className="max-w-3xl mx-auto px-3 sm:px-4 h-15 flex items-center justify-between gap-2">
           <button
             type="button"
@@ -703,14 +703,14 @@ export default function StiglGame() {
             <StiglLogo size={38} />
             <div className="text-left min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-display font-bold text-lg tracking-tight text-[#004B87] leading-none">
+                <span className="font-serif-display font-bold text-xl tracking-tight text-[#153B5E] leading-none">
                   Stigl
                 </span>
-                <span className="font-mono-num text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-[#EFF6FC] text-[#008CD2]">
+                <span className="font-mono-num text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-[#F2EBD9] text-[#9A562E] border border-[#D8CCB6]">
                   {puzzle.isRandomMix ? "🎲 Mix" : `#${puzzle.dayNumber}`}
                 </span>
               </div>
-              <div className="text-[11px] text-[#64748B] leading-tight hidden sm:block truncate">
+              <div className="text-[11px] text-[#5D6B78] leading-tight hidden sm:block truncate">
                 {ui.tagline}
               </div>
             </div>
@@ -720,7 +720,7 @@ export default function StiglGame() {
           <div className="flex items-center gap-1.5 shrink-0">
             {hydrated && stats.currentStreak > 0 && (
               <div
-                className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#FFF2F3] text-[#D94B5A] text-xs font-mono-num font-bold"
+                className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#FDF0EE] text-[#B83B3B] border border-[#B83B3B]/20 text-xs font-mono-num font-bold"
                 title={ui.streakStat}
               >
                 <Flame className="h-3.5 w-3.5" />
@@ -731,17 +731,17 @@ export default function StiglGame() {
             <button
               type="button"
               onClick={() => setShowArchive(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#004B87]/15 bg-white hover:bg-[#EFF6FC] text-xs font-medium text-[#004B87] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#D8CCB6] bg-[#FFFDF8] hover:bg-[#F2EBD9] text-xs font-medium text-[#153B5E] cursor-pointer transition-colors"
               title={ui.archive}
             >
-              <Calendar className="h-3.5 w-3.5 text-[#008CD2]" />
+              <Calendar className="h-3.5 w-3.5 text-[#2C6B43]" />
               <span className="hidden md:inline">{ui.archive}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShowStats(true)}
-              className="h-8 w-8 rounded-lg border border-[#004B87]/15 bg-white hover:bg-[#EFF6FC] text-[#004B87] inline-flex items-center justify-center cursor-pointer transition-colors"
+              className="h-8 w-8 rounded-lg border border-[#D8CCB6] bg-[#FFFDF8] hover:bg-[#F2EBD9] text-[#153B5E] inline-flex items-center justify-center cursor-pointer transition-colors"
               aria-label={ui.stats}
               title={ui.stats}
             >
@@ -751,7 +751,7 @@ export default function StiglGame() {
             <button
               type="button"
               onClick={() => setShowHelp(true)}
-              className="h-8 w-8 rounded-lg border border-[#004B87]/15 bg-white hover:bg-[#EFF6FC] text-[#004B87] inline-flex items-center justify-center cursor-pointer transition-colors"
+              className="h-8 w-8 rounded-lg border border-[#D8CCB6] bg-[#FFFDF8] hover:bg-[#F2EBD9] text-[#153B5E] inline-flex items-center justify-center cursor-pointer transition-colors"
               aria-label={ui.howToPlay}
               title={ui.howToPlay}
             >
@@ -762,20 +762,20 @@ export default function StiglGame() {
             <button
               type="button"
               onClick={() => updatePrefs({ soundMuted: !soundMuted })}
-              className="h-8 w-8 rounded-lg border border-[#004B87]/15 bg-white hover:bg-[#EFF6FC] text-[#004B87] inline-flex items-center justify-center cursor-pointer transition-colors"
+              className="h-8 w-8 rounded-lg border border-[#D8CCB6] bg-[#FFFDF8] hover:bg-[#F2EBD9] text-[#153B5E] inline-flex items-center justify-center cursor-pointer transition-colors"
               aria-label={soundMuted ? ui.soundOff : ui.soundOn}
               title={soundMuted ? ui.soundOff : ui.soundOn}
             >
               {soundMuted ? (
-                <VolumeX className="h-4 w-4 text-[#94A3B8]" />
+                <VolumeX className="h-4 w-4 text-[#9A9488]" />
               ) : (
-                <Volume2 className="h-4 w-4 text-[#008CD2]" />
+                <Volume2 className="h-4 w-4 text-[#2C6B43]" />
               )}
             </button>
 
             {/* Top-Right DE | EN Language Pill Toggle */}
             <div
-              className="inline-flex rounded-lg border border-[#004B87]/20 bg-[#EFF6FC] p-0.5 text-[11px] font-bold"
+              className="inline-flex rounded-lg border border-[#C8B99D] bg-[#F2EBD9] p-0.5 text-[11px] font-bold"
               role="group"
               aria-label="Language"
             >
@@ -784,8 +784,8 @@ export default function StiglGame() {
                 onClick={() => updatePrefs({ locale: "de" })}
                 className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
                   locale === "de"
-                    ? "bg-[#004B87] text-white shadow-xs"
-                    : "text-[#004B87] hover:bg-white/60"
+                    ? "bg-[#153B5E] text-white shadow-xs"
+                    : "text-[#153B5E] hover:bg-[#FFFDF8]/70"
                 }`}
               >
                 DE
@@ -795,8 +795,8 @@ export default function StiglGame() {
                 onClick={() => updatePrefs({ locale: "en" })}
                 className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
                   locale === "en"
-                    ? "bg-[#004B87] text-white shadow-xs"
-                    : "text-[#004B87] hover:bg-white/60"
+                    ? "bg-[#153B5E] text-white shadow-xs"
+                    : "text-[#153B5E] hover:bg-[#FFFDF8]/70"
                 }`}
               >
                 EN
@@ -813,19 +813,19 @@ export default function StiglGame() {
            ============================================================ */}
         {phase === "landing" && (
           <div className="space-y-5 animate-card-enter">
-            {/* Storybook Alpenland Hero Card */}
-            <section className="rounded-2xl overflow-hidden border border-[#004B87]/15 bg-white shadow-sm">
-              <div className="relative aspect-[16/8.2] sm:aspect-[16/7.4] w-full overflow-hidden bg-[#004B87]">
+            {/* Heinrich Berann Alpine Panorama Hero Card */}
+            <section className="rounded-2xl overflow-hidden border-2 border-[#C8B99D] bg-[#FFFDF8] shadow-md">
+              <div className="relative aspect-[16/8.6] sm:aspect-[16/7.6] w-full overflow-hidden bg-[#153B5E]">
                 <img
-                  src={assetPath("/art/hero-alpenland.jpg")}
+                  src={assetPath("/art/hero-berann-panorama.jpg")}
                   alt={
                     locale === "en"
-                      ? "Bavarian Alps storybook landscape with Frauenkirche, lake, farmhouse, wooden Stigl, and Zugspitze"
-                      : "Bayerische Alpenlandschaft mit Frauenkirche, See, Bauernhof, Stigl und Zugspitze"
+                      ? "Heinrich Berann-style hand-painted Oberbayern panorama with grazing cows, timber barns, turquoise lakes, spruce forests, and sunlit Alps"
+                      : "Handgemaltes Heinrich-Berann-Alpenpanorama von Oberbayern mit grasenden Kühen, Bauernhöfen, Seen, Bergwäldern und sonnigen Alpengipfeln"
                   }
                   className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.02]"
                 />
-                {/* Gentle animated drifting cloud & soaring eagle across hero sky */}
+                {/* Gentle animated soaring eagle across Berann sky */}
                 <svg
                   viewBox="0 0 800 180"
                   className="pointer-events-none absolute top-0 left-0 right-0 w-full h-28"
@@ -836,17 +836,17 @@ export default function StiglGame() {
                   </g>
                 </svg>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#092742]/92 via-[#092742]/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#10283E]/88 via-[#10283E]/20 to-transparent" />
 
                 <div className="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-full bg-white/95 text-[#004B87] text-xs font-semibold shadow-xs">
+                    <span className="px-2.5 py-1 rounded-full bg-[#FFFDF8]/95 text-[#153B5E] border border-[#D8CCB6] text-xs font-bold shadow-xs">
                       Stigl #{puzzle.dayNumber}
                       {puzzle.dayNumber === todayDayNumber
                         ? ` · ${ui.today}`
                         : ""}
                     </span>
-                    <span className="px-2.5 py-1 rounded-full bg-[#004B87]/85 text-white text-xs font-medium backdrop-blur-xs">
+                    <span className="px-2.5 py-1 rounded-full bg-[#153B5E]/85 text-[#FFFDF8] text-xs font-medium backdrop-blur-xs border border-white/15">
                       {route.name} · {route.maxKm} km
                     </span>
                   </div>
@@ -855,7 +855,7 @@ export default function StiglGame() {
                     <button
                       type="button"
                       onClick={() => setShowStats(true)}
-                      className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#092742]/75 hover:bg-[#092742]/90 text-white text-xs font-medium backdrop-blur-xs border border-white/20 cursor-pointer transition-colors"
+                      className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10283E]/78 hover:bg-[#10283E]/92 text-[#FFFDF8] text-xs font-medium backdrop-blur-xs border border-[#FFD86B]/35 cursor-pointer transition-colors"
                     >
                       <span>{rank.currentEmoji}</span>
                       <span>{rank.currentTitle}</span>
@@ -863,11 +863,11 @@ export default function StiglGame() {
                   )}
                 </div>
 
-                <div className="absolute bottom-4 left-4 right-4 text-white space-y-1">
-                  <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+                <div className="absolute bottom-4 left-4 right-4 text-[#FFFDF8] space-y-1">
+                  <h1 className="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight drop-shadow-xs">
                     {puzzleTitle}
                   </h1>
-                  <p className="text-xs sm:text-sm text-[#DCEEFB] max-w-xl">
+                  <p className="text-xs sm:text-sm text-[#EFE8D8] max-w-xl drop-shadow-xs">
                     {ui.heroDesc}
                   </p>
                 </div>
@@ -883,18 +883,18 @@ export default function StiglGame() {
                     }
                     className={`inline-flex items-center justify-center sm:justify-start gap-2 px-3 py-2 rounded-xl border text-xs font-semibold btn-tactile cursor-pointer ${
                       gemuetlichMode
-                        ? "border-[#2E8B57] bg-[#ECF8F1] text-[#1B5E3A]"
-                        : "border-[#004B87]/15 bg-[#F7FAFD] text-[#0F2438] hover:border-[#008CD2]"
+                        ? "border-[#2C6B43] bg-[#EBF5ED] text-[#1D5432]"
+                        : "border-[#D8CCB6] bg-[#F6F1E4] text-[#162C42] hover:border-[#2B74A8]"
                     }`}
                   >
                     {gemuetlichMode ? (
                       <>
-                        <Leaf className="h-4 w-4 text-[#2E8B57]" />
+                        <Leaf className="h-4 w-4 text-[#2C6B43]" />
                         {ui.relaxedModeOn}
                       </>
                     ) : (
                       <>
-                        <Timer className="h-4 w-4 text-[#008CD2]" />
+                        <Timer className="h-4 w-4 text-[#2B74A8]" />
                         {ui.timedModeOn}
                       </>
                     )}
@@ -911,7 +911,7 @@ export default function StiglGame() {
                             setDisplayKm(savedRun.totalKm);
                             setPhase("finished");
                           }}
-                          className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#004B87] hover:bg-[#0063A8] text-white font-semibold text-sm btn-tactile cursor-pointer"
+                          className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#153B5E] hover:bg-[#1E507D] text-white font-semibold text-sm btn-tactile cursor-pointer"
                         >
                           {ui.viewResult} ({savedRun.totalKm} km)
                           <ArrowRight className="h-4 w-4" />
@@ -919,7 +919,7 @@ export default function StiglGame() {
                         <button
                           type="button"
                           onClick={handleStartGame}
-                          className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[#004B87]/20 bg-white hover:bg-[#EFF6FC] text-[#004B87] font-semibold text-sm btn-tactile cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[#C8B99D] bg-[#FFFDF8] hover:bg-[#F2EBD9] text-[#153B5E] font-semibold text-sm btn-tactile cursor-pointer"
                         >
                           <RotateCcw className="h-4 w-4" />
                           {ui.playAgain}
@@ -929,7 +929,7 @@ export default function StiglGame() {
                       <button
                         type="button"
                         onClick={handleStartGame}
-                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#004B87] hover:bg-[#0063A8] text-white font-display font-bold text-sm sm:text-base shadow-sm btn-tactile cursor-pointer"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#2C6B43] hover:bg-[#235736] text-white font-display font-bold text-sm sm:text-base shadow-sm btn-tactile cursor-pointer"
                       >
                         <Play className="h-4 w-4 fill-current" />
                         {ui.startTour}
@@ -940,19 +940,19 @@ export default function StiglGame() {
                     <button
                       type="button"
                       onClick={handleStartRandomMix}
-                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#008CD2]/35 bg-[#EFF6FC] hover:bg-[#DCEEFB] text-[#004B87] font-semibold text-sm btn-tactile cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#C8B99D] bg-[#F2EBD9] hover:bg-[#E8DEC5] text-[#153B5E] font-semibold text-sm btn-tactile cursor-pointer"
                     >
-                      <Shuffle className="h-4 w-4 text-[#008CD2]" />
+                      <Shuffle className="h-4 w-4 text-[#9A562E]" />
                       {ui.randomTour}
                     </button>
                   </div>
                 </div>
 
                 {/* Interactive Musical Wildlife Distance Strip */}
-                <div className="pt-3 border-t border-[#004B87]/10">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B] mb-2">
+                <div className="pt-3 border-t border-[#E6DEC8]">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#5D6B78] mb-2">
                     <span>{ui.rarityLadderTitle}</span>
-                    <span className="text-[#008CD2] font-normal">
+                    <span className="text-[#9A562E] font-medium">
                       {locale === "en"
                         ? "Tap a badge to preview!"
                         : "Tippe ein Tier an!"}
@@ -974,7 +974,7 @@ export default function StiglGame() {
                             playMatchSound(tier, soundMuted);
                             if (tier === 6) triggerConfetti("subtle");
                           }}
-                          className={`flex flex-col items-center rounded-xl p-2 border border-[#004B87]/10 hover:-translate-y-1 hover:shadow-xs transition-all duration-200 cursor-pointer ${
+                          className={`flex flex-col items-center rounded-xl p-2 border border-[#D8CCB6]/80 hover:-translate-y-1 hover:shadow-xs transition-all duration-200 cursor-pointer ${
                             isBouncing ? "animate-badge-reveal" : ""
                           }`}
                           style={{ backgroundColor: m.softBgHex }}
@@ -992,7 +992,7 @@ export default function StiglGame() {
                           >
                             {tierName(tier)}
                           </span>
-                          <span className="font-mono-num text-[11px] font-semibold text-[#475569]">
+                          <span className="font-mono-num text-[11px] font-semibold text-[#4E5F6E]">
                             +{m.distanceKm} km
                           </span>
                         </button>
@@ -1052,23 +1052,23 @@ export default function StiglGame() {
               {phase === "playing" ? (
                 <section
                   key={currentQuestion.id}
-                  className={`rounded-2xl bg-white border-2 p-5 sm:p-6 shadow-sm space-y-4 animate-card-enter transition-colors ${
+                  className={`rounded-2xl bg-[#FFFDF8] border-2 p-5 sm:p-6 shadow-sm space-y-4 animate-card-enter transition-colors ${
                     boostArmed
-                      ? "border-[#E2A528] ring-4 ring-[#FFD65A]/25"
-                      : "border-[#004B87]/15"
+                      ? "border-[#D4962A] ring-4 ring-[#FFD86B]/30"
+                      : "border-[#D8CCB6]"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1.5">
                       <div className="inline-flex items-center gap-2 flex-wrap">
-                        <span className="px-2.5 py-1 rounded-full bg-[#EFF6FC] text-[#004B87] text-xs font-semibold">
+                        <span className="px-2.5 py-1 rounded-full bg-[#F2EBD9] text-[#153B5E] border border-[#D8CCB6] text-xs font-semibold">
                           {ui.stageOf(stageIndex + 1, 7)}
                         </span>
-                        <span className="text-xs font-semibold text-[#008CD2]">
+                        <span className="text-xs font-semibold text-[#2C6B43]">
                           {getCategoryLabel(currentQuestion.category, locale)}
                         </span>
                         {boostArmed && (
-                          <span className="px-2 py-0.5 rounded-full bg-[#FFF8E6] border border-[#E2A528]/50 text-[#8C5B0A] text-[11px] font-bold animate-badge-reveal">
+                          <span className="px-2 py-0.5 rounded-full bg-[#FFF8E6] border border-[#D4962A]/50 text-[#7C500A] text-[11px] font-bold animate-badge-reveal">
                             ⚡{" "}
                             {locale === "en"
                               ? "+50% Boost Armed (Tier 4+)"
@@ -1076,7 +1076,7 @@ export default function StiglGame() {
                           </span>
                         )}
                       </div>
-                      <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0F2438] leading-snug">
+                      <h2 className="font-serif-display text-xl sm:text-2xl font-bold text-[#162C42] leading-snug">
                         {locale === "en"
                           ? currentQuestion.promptEn ?? currentQuestion.prompt
                           : currentQuestion.prompt}
@@ -1155,11 +1155,11 @@ export default function StiglGame() {
                         autoComplete="off"
                         autoCorrect="off"
                         spellCheck={false}
-                        className="flex-1 min-w-0 rounded-xl border-2 border-[#004B87]/20 bg-[#F7FAFD] px-4 py-3 text-base text-[#0F2438] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#008CD2] focus:outline-none transition-colors"
+                        className="flex-1 min-w-0 rounded-xl border-2 border-[#C8B99D] bg-[#F7F3E9] px-4 py-3 text-base text-[#162C42] placeholder:text-[#8E877A] focus:bg-[#FFFDF8] focus:border-[#2C6B43] focus:outline-none transition-colors"
                       />
                       <button
                         type="submit"
-                        className="px-5 py-3 rounded-xl bg-[#004B87] hover:bg-[#0063A8] text-white font-semibold text-sm inline-flex items-center gap-1.5 btn-tactile cursor-pointer shrink-0"
+                        className="px-5 py-3 rounded-xl bg-[#153B5E] hover:bg-[#1E507D] text-white font-semibold text-sm inline-flex items-center gap-1.5 btn-tactile cursor-pointer shrink-0"
                       >
                         <Send className="h-4 w-4" />
                         <span className="hidden sm:inline">{ui.submit}</span>
@@ -1232,9 +1232,9 @@ export default function StiglGame() {
               ) : (
                 lastResult && (
                   <section
-                    className="rounded-2xl border-2 p-5 sm:p-6 shadow-sm space-y-4 bg-white animate-card-enter overflow-hidden relative"
+                    className="rounded-2xl border-2 p-5 sm:p-6 shadow-sm space-y-4 bg-[#FFFDF8] animate-card-enter overflow-hidden relative"
                     style={{
-                      borderColor: `${TIER_META[lastResult.tier].accentHex}70`,
+                      borderColor: `${TIER_META[lastResult.tier].accentHex}85`,
                     }}
                   >
                     <div className="flex flex-col sm:flex-row items-center gap-4">
@@ -1354,7 +1354,7 @@ export default function StiglGame() {
                       <button
                         type="button"
                         onClick={handleAdvanceStage}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#004B87] hover:bg-[#0063A8] text-white font-semibold text-sm btn-tactile cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#153B5E] hover:bg-[#1E507D] text-white font-semibold text-sm btn-tactile cursor-pointer"
                       >
                         {stageIndex + 1 < puzzle.questions.length
                           ? ui.nextStage(stageIndex + 2)
@@ -1382,8 +1382,15 @@ export default function StiglGame() {
            ============================================================ */}
         {phase === "finished" && (
           <div className="space-y-5 animate-card-enter">
-            {/* Hero Result Card */}
-            <section className="rounded-2xl bg-[#004B87] text-white p-5 sm:p-6 space-y-5 shadow-sm relative overflow-hidden">
+            {/* Hero Result Card with subtle Heinrich Berann Panorama Backdrop */}
+            <section className="rounded-2xl bg-[#153B5E] text-white p-5 sm:p-6 space-y-5 shadow-md relative overflow-hidden border border-[#C8B99D]">
+              <img
+                src={assetPath("/art/hero-berann-panorama.jpg")}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-22 mix-blend-luminosity"
+              />
+              <div className="relative z-10 space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#BEE3F8]">
@@ -1540,6 +1547,7 @@ export default function StiglGame() {
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
+              </div>
             </section>
 
             {/* Full Completed Route Map */}
@@ -1553,15 +1561,15 @@ export default function StiglGame() {
             />
 
             {/* Detailed 7-Stage Breakdown */}
-            <section className="rounded-2xl bg-white border border-[#004B87]/15 p-4 sm:p-5 space-y-3">
+            <section className="rounded-2xl bg-[#FFFDF8] border border-[#D8CCB6] p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="font-display font-bold text-base text-[#004B87]">
+                <h2 className="font-serif-display font-bold text-base text-[#153B5E]">
                   {ui.reviewTitle}
                 </h2>
-                <span className="text-xs text-[#64748B]">{ui.reviewHint}</span>
+                <span className="text-xs text-[#6C665A]">{ui.reviewHint}</span>
               </div>
 
-              <div className="divide-y divide-[#004B87]/10">
+              <div className="divide-y divide-[#E6DEC8]">
                 {activeResults.map((res, idx) => {
                   const q = puzzle.questions[idx];
                   const m = TIER_META[res.tier as RarityTier];

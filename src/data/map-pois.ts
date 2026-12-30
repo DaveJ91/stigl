@@ -402,4 +402,100 @@ export const CARTOONY_POIS: CartoonyPoi[] = [
       <rect x="24" y="25" width="4" height="5" fill="#004B87"/>
     </svg>`,
   },
+  {
+    id: "brauneck-almhuette",
+    nameDe: "Almhütte · Lenggries & Brauneck",
+    nameEn: "Timber Almhütte · Lenggries & Brauneck",
+    region: "Isarwinkel · 1.555 m",
+    factDe: "Auf urigen Holzhütten im Isarwinkel duftet es nach Kaiserschmarrn und frischer Almmilch!",
+    factEn: "Cozy weathered timber huts above Lenggries serve fresh Kaiserschmarrn and cold Alpine milk!",
+    lat: 47.665,
+    lon: 11.525,
+    animClass: "poi-bob-slow",
+    size: 32,
+    svg: `<svg viewBox="0 0 44 44" width="32" height="32">
+      <circle cx="22" cy="22" r="20" fill="#FBF6EC" stroke="#8C5230" stroke-width="2.4"/>
+      <path d="M4 31 Q22 24 40 31 L40 42 L4 42 Z" fill="#4E8A44"/>
+      <rect x="11" y="20" width="22" height="12" rx="1.5" fill="#9A562E" stroke="#5A2F16" stroke-width="1.3"/>
+      <line x1="11" y1="24" x2="33" y2="24" stroke="#6E3B1D" stroke-width="1"/>
+      <line x1="11" y1="28" x2="33" y2="28" stroke="#6E3B1D" stroke-width="1"/>
+      <polygon points="8,21 22,10.5 36,21" fill="#6E3B1D" stroke="#452310" stroke-width="1.2"/>
+      <rect x="14.5" y="24" width="4.5" height="4" fill="#FFE699" stroke="#5A2F16" stroke-width="0.9"/>
+      <rect x="24" y="24" width="5" height="8" fill="#5A2F16"/>
+      <circle cx="29" cy="11" r="2" fill="#FFFFFF" opacity="0.8"/>
+      <circle cx="32" cy="8.5" r="1.4" fill="#FFFFFF" opacity="0.6"/>
+    </svg>`,
+  },
+  {
+    id: "allgaeu-alm-kuehe",
+    nameDe: "Braunvieh-Herde · Immenstadt & Allgäu",
+    nameEn: "Grazing Alpine Herd · Immenstadt & Allgäu",
+    region: "Oberallgäu · 731 m",
+    factDe: "Im Herbst ziehen die geschmückten Kühe beim Allgäuer Viehscheid mit Blumenkränzen ins Tal!",
+    factEn: "Each autumn, flower-crowned cows parade down from the high meadows in the Allgäu Viehscheid!",
+    lat: 47.56,
+    lon: 10.22,
+    animClass: "poi-wiggle",
+    size: 33,
+    svg: `<svg viewBox="0 0 44 44" width="33" height="33">
+      <circle cx="22" cy="22" r="20" fill="#F2F8EE" stroke="#2C6B43" stroke-width="2.4"/>
+      <path d="M4 28 Q22 23 40 28 L40 42 L4 42 Z" fill="#5C913B"/>
+      <!-- Grazing Cow Silhouette -->
+      <ellipse cx="22" cy="23" rx="10" ry="6" fill="#FFFFFF" stroke="#5A341C" stroke-width="1.3"/>
+      <path d="M18 18 Q24 17 25 24 Q20 25 18 18 Z" fill="#8C5230"/>
+      <circle cx="12.5" cy="21" r="4.2" fill="#FFFFFF" stroke="#5A341C" stroke-width="1.2"/>
+      <ellipse cx="10.5" cy="23" rx="2.5" ry="1.8" fill="#F6C5C5"/>
+      <line x1="16" y1="28" x2="16" y2="34" stroke="#5A341C" stroke-width="2" stroke-linecap="round"/>
+      <line x1="20" y1="28" x2="20" y2="34" stroke="#5A341C" stroke-width="2" stroke-linecap="round"/>
+      <line x1="25" y1="28" x2="25" y2="34" stroke="#5A341C" stroke-width="2" stroke-linecap="round"/>
+      <line x1="29" y1="28" x2="29" y2="34" stroke="#5A341C" stroke-width="2" stroke-linecap="round"/>
+      <rect x="11.5" y="25.5" width="3.2" height="3" rx="0.8" fill="#D4962A"/>
+    </svg>`,
+  },
+  {
+    id: "chiemgau-fichtenwald",
+    nameDe: "Bergwald & Holz-Stigl · Chiemgau",
+    nameEn: "Spruce Forest & Wooden Stigl · Chiemgau",
+    region: "Chiemgau · 656 m",
+    factDe: "Über hölzerne Stigl-Überstiege wandert man mitten durch duftende Fichtenwälder und Kuhweiden!",
+    factEn: "Wooden Stigl pasture stiles carry hikers right through fragrant spruce woods and cow meadows!",
+    lat: 47.76,
+    lon: 12.64,
+    animClass: "poi-bob-slow",
+    size: 32,
+    svg: `<svg viewBox="0 0 44 44" width="32" height="32">
+      <circle cx="22" cy="22" r="20" fill="#F2F8EE" stroke="#2C6B43" stroke-width="2.4"/>
+      <polygon points="14,32 20,12 26,32" fill="#235736"/>
+      <polygon points="22,33 28.5,14 35,33" fill="#2F7247"/>
+      <polygon points="8,33 14,17 20,33" fill="#3C8754"/>
+      <rect x="19" y="31" width="2.2" height="5" fill="#6E3B1D"/>
+      <rect x="27.5" y="32" width="2.2" height="4" fill="#6E3B1D"/>
+      <!-- Tiny Wooden Stigl -->
+      <line x1="16" y1="36" x2="21" y2="27" stroke="#D4962A" stroke-width="2" stroke-linecap="round"/>
+      <line x1="28" y1="36" x2="23" y2="27" stroke="#D4962A" stroke-width="2" stroke-linecap="round"/>
+      <line x1="18" y1="32" x2="26" y2="32" stroke="#F6DEC0" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "murnauer-scheune",
+    nameDe: "Heustadl & Moos · Murnau",
+    nameEn: "Timber Hay Barn & Moor · Murnau",
+    region: "Blaues Land · 688 m",
+    factDe: "Im Murnauer Moos stehen dutzende jahrhundertealte Holzhütten und Heustadl vor dem Wetterstein!",
+    factEn: "Dozens of weathered timber hay barns dot the Murnauer Moos beneath the Wetterstein peaks!",
+    lat: 47.675,
+    lon: 11.2,
+    animClass: "poi-bob-slow",
+    size: 31,
+    svg: `<svg viewBox="0 0 44 44" width="31" height="31">
+      <circle cx="22" cy="22" r="20" fill="#FBF6EC" stroke="#9A562E" stroke-width="2.4"/>
+      <path d="M4 31 Q22 25 40 31 L40 42 L4 42 Z" fill="#6CA146"/>
+      <rect x="10" y="21" width="24" height="12" rx="1" fill="#A86832" stroke="#5A3016" stroke-width="1.3"/>
+      <polygon points="7.5,21.5 22,12 36.5,21.5" fill="#7D4322" stroke="#4A2510" stroke-width="1.2"/>
+      <rect x="18" y="24" width="8" height="9" fill="#5A3016"/>
+      <line x1="18" y1="24" x2="26" y2="33" stroke="#C98A4B" stroke-width="1.2"/>
+      <line x1="26" y1="24" x2="18" y2="33" stroke="#C98A4B" stroke-width="1.2"/>
+      <ellipse cx="33" cy="31" rx="4" ry="2.6" fill="#E6C25A" stroke="#9A721C" stroke-width="0.9"/>
+    </svg>`,
+  },
 ];

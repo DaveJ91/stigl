@@ -2,24 +2,32 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
-  --stigl-sky: #008cd2;
-  --stigl-royal: #004b87;
-  --stigl-mist: #eff6fc;
-  --stigl-paper: #f7fafd;
-  --stigl-ink: #0f2438;
-  --stigl-meadow: #2e8b57;
-  --stigl-timber: #a4643b;
-  --stigl-geranium: #d94b5a;
-  --stigl-gold: #e2a528;
+  /* Heinrich Berann Alpine Panorama Palette */
+  --stigl-sky: #2b74a8;
+  --stigl-royal: #153b5e;
+  --stigl-lake: #1f8fa6;
+  --stigl-linen: #f5f0e6;
+  --stigl-paper: #fffdf8;
+  --stigl-border: #d8ccb6;
+  --stigl-ink: #162c42;
+  --stigl-spruce: #2c6b43;
+  --stigl-meadow: #5c913b;
+  --stigl-timber: #9a562e;
+  --stigl-trail: #b83b3b;
+  --stigl-gold: #d4962a;
 }
 
 body {
-  background-color: var(--stigl-paper);
+  background-color: var(--stigl-linen);
   color: var(--stigl-ink);
   font-family: "Roboto", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-h1, h2, h3, .font-display {
+h1, h2, .font-serif-display {
+  font-family: "Fraunces", "DM Sans", Georgia, serif;
+}
+
+h3, .font-display {
   font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -28,14 +36,16 @@ h1, h2, h3, .font-display {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle Bavarian Rauten (diamond lozenge) accent surface */
+/* Warm Berann Linen + subtle Bavarian Rauten & Alpine topographic glow */
 .rauten-surface {
+  background-color: #f5f0e6;
   background-image:
-    linear-gradient(118deg, rgba(0, 140, 210, 0.055) 25%, transparent 25%),
-    linear-gradient(298deg, rgba(0, 140, 210, 0.055) 25%, transparent 25%),
-    linear-gradient(62deg, rgba(0, 75, 135, 0.03) 25%, transparent 25%),
-    linear-gradient(242deg, rgba(0, 75, 135, 0.03) 25%, transparent 25%);
-  background-size: 38px 38px;
+    radial-gradient(ellipse at top, rgba(43, 116, 168, 0.08), transparent 55%),
+    linear-gradient(118deg, rgba(21, 59, 94, 0.035) 25%, transparent 25%),
+    linear-gradient(298deg, rgba(21, 59, 94, 0.035) 25%, transparent 25%),
+    linear-gradient(62deg, rgba(154, 86, 46, 0.025) 25%, transparent 25%),
+    linear-gradient(242deg, rgba(154, 86, 46, 0.025) 25%, transparent 25%);
+  background-size: 100% 100%, 42px 42px, 42px 42px, 42px 42px, 42px 42px;
 }
 
 /* Spring & physical micro-interaction keyframes */
@@ -104,54 +114,51 @@ h1, h2, h3, .font-display {
   transform: translateY(1px) scale(0.975);
 }
 
-/* Custom Leaflet marker & popup polish */
+/* Custom Berann Compass Wayfinder Token */
 .stigl-wayfinder {
   position: relative;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
 }
 .stigl-wayfinder-ring {
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  border: 2.5px solid #008cd2;
+  border: 2.5px solid #ffd86b;
   animation: pulseRing 2s cubic-bezier(0.2, 0, 0, 1) infinite;
 }
 .stigl-wayfinder-core {
   position: absolute;
   inset: 2px;
   border-radius: 9999px;
-  background: #004b87;
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 2px 8px rgba(15, 36, 56, 0.45);
+  background: #b83b3b;
+  border: 2.5px solid #fffdf8;
+  box-shadow: 0 3px 10px rgba(22, 44, 66, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.stigl-wayfinder-diamond {
-  width: 7px;
-  height: 7px;
-  background: #ffd65a;
-  transform: rotate(45deg);
-}
 
 .leaflet-container {
   font-family: "Roboto", system-ui, sans-serif;
-  background: #e9efe4;
+  background: #cfd8be;
 }
 
-/* Warm cartoony storybook atlas color grading */
-.stigl-map-storybook .leaflet-tile-pane {
-  filter: saturate(1.48) contrast(1.08) brightness(1.04) sepia(0.06);
+/* Heinrich Berann Panorama & Alpine Relief Color Grading */
+.stigl-map-berann .leaflet-tile-pane {
+  filter: saturate(1.12) sepia(0.14) contrast(1.02) brightness(0.97);
+}
+.stigl-map-berann .leaflet-image-layer {
+  filter: contrast(1.04) saturate(1.08);
 }
 .stigl-map-topo .leaflet-tile-pane {
-  filter: saturate(1.18) sepia(0.06) contrast(1.04);
+  filter: saturate(1.22) sepia(0.12) contrast(1.05);
 }
 .stigl-map-wander .leaflet-tile-pane {
-  filter: saturate(1.14) contrast(1.03);
+  filter: saturate(1.14) sepia(0.08) contrast(1.03);
 }
 
-/* Animated marching gold trail along real Bavarian roads */
+/* Animated marching sunlit-gold Alpine trail */
 @keyframes marchTrail {
   from { stroke-dashoffset: 28; }
   to { stroke-dashoffset: 0; }
@@ -160,22 +167,22 @@ h1, h2, h3, .font-display {
   animation: marchTrail 1.4s linear infinite;
 }
 
-/* Cartoon POI idle micro-animations */
+/* Countryside POI idle micro-animations */
 @keyframes poiBob {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-3px); }
+  50% { transform: translateY(-2.5px); }
 }
 @keyframes poiSail {
-  0%, 100% { transform: translateY(0px) rotate(-3deg); }
-  50% { transform: translateY(-2.5px) rotate(3deg); }
+  0%, 100% { transform: translateY(0px) rotate(-2.5deg); }
+  50% { transform: translateY(-2px) rotate(2.5deg); }
 }
 @keyframes poiWiggle {
-  0%, 100% { transform: rotate(-2.5deg); }
-  50% { transform: rotate(2.5deg); }
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
 }
 @keyframes poiSparkle {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 2px 4px rgba(15,36,56,0.32)); }
-  50% { transform: scale(1.06); filter: drop-shadow(0 0 8px rgba(255,214,90,0.85)); }
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 2px 5px rgba(22,44,66,0.38)); }
+  50% { transform: scale(1.05); filter: drop-shadow(0 0 8px rgba(255,216,107,0.9)); }
 }
 @keyframes mapCloudA {
   0%, 100% { transform: translateX(0px); }
@@ -200,13 +207,13 @@ h1, h2, h3, .font-display {
   100% { transform: translate(-50%, -62px) scale(0.92); opacity: 0; }
 }
 
-.poi-bob-slow { animation: poiBob 3.6s ease-in-out infinite; }
-.poi-sail { animation: poiSail 3.1s ease-in-out infinite; }
-.poi-wiggle { animation: poiWiggle 2.8s ease-in-out infinite; }
-.poi-sparkle { animation: poiSparkle 2.9s ease-in-out infinite; }
-.map-cloud-a { animation: mapCloudA 20s ease-in-out infinite; }
-.map-cloud-b { animation: mapCloudB 24s ease-in-out infinite; }
-.map-eagle { animation: mapEagle 11s ease-in-out infinite; }
+.poi-bob-slow { animation: poiBob 3.8s ease-in-out infinite; }
+.poi-sail { animation: poiSail 3.2s ease-in-out infinite; }
+.poi-wiggle { animation: poiWiggle 3s ease-in-out infinite; }
+.poi-sparkle { animation: poiSparkle 3s ease-in-out infinite; }
+.map-cloud-a { animation: mapCloudA 22s ease-in-out infinite; }
+.map-cloud-b { animation: mapCloudB 26s ease-in-out infinite; }
+.map-eagle { animation: mapEagle 12s ease-in-out infinite; }
 .animate-sunburst { animation: sunburstSpin 14s linear infinite; }
 .animate-float-score { animation: floatScore 1.35s cubic-bezier(0.05, 0.7, 0.1, 1) forwards; }
 
@@ -223,21 +230,21 @@ h1, h2, h3, .font-display {
   width: 14px;
   height: 14px;
   border-radius: 9999px;
-  background: #2e8b57;
-  color: #ffffff;
+  background: #2c6b43;
+  color: #fffdf8;
   font-size: 9px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  border: 1.5px solid #fffdf8;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 .stigl-landmark-pin {
   background: transparent;
   border: none;
-  filter: drop-shadow(0 3px 5px rgba(15, 36, 56, 0.34));
+  filter: drop-shadow(0 3px 6px rgba(22, 44, 66, 0.42));
   transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .stigl-landmark-pin:hover {
@@ -246,8 +253,13 @@ h1, h2, h3, .font-display {
 }
 
 .leaflet-popup-content-wrapper {
+  background: #fffdf8;
+  border: 1.5px solid #d8ccb6;
   border-radius: 12px;
-  box-shadow: 0 6px 20px rgba(15, 36, 56, 0.16);
+  box-shadow: 0 8px 24px rgba(22, 44, 66, 0.22);
+}
+.leaflet-popup-tip {
+  background: #fffdf8;
 }
 
 @media (prefers-reduced-motion: reduce) {
