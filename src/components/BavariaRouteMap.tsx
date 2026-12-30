@@ -59,14 +59,17 @@ const TILE_CONFIG: Record<
 };
 
 const REGION_BOUNDS: L.LatLngBoundsExpression = [
-  [47.24, 9.56],
-  [48.46, 13.14],
+  [47.34, 9.75],
+  [48.32, 12.96],
 ];
 
 const OBERLAND_BOUNDS: L.LatLngBoundsExpression = [
-  [47.46, 10.95],
-  [48.18, 12.18],
+  [47.52, 10.92],
+  [48.18, 12.16],
 ];
+
+const DEFAULT_CENTER: L.LatLngExpression = [47.84, 11.45];
+const DEFAULT_ZOOM = 9;
 
 export default function BavariaRouteMap({
   route,
@@ -92,7 +95,7 @@ export default function BavariaRouteMap({
   const [expanded, setExpanded] = useState(expandedDefault);
   const [popupOpen, setPopupOpen] = useState(false);
   const [focusMode, setFocusMode] = useState<"all" | "oberland" | "position">(
-    "all"
+    "oberland"
   );
 
   const reached = getReachedCheckpoint(route, currentKm);
@@ -105,11 +108,13 @@ export default function BavariaRouteMap({
       zoomControl: true,
       scrollWheelZoom: false,
       attributionControl: true,
-      minZoom: 7,
+      minZoom: 7.5,
       maxZoom: 14,
+      zoomSnap: 0.25,
+      zoomDelta: 0.5,
     });
 
-    map.fitBounds(REGION_BOUNDS, { padding: [18, 18] });
+    map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
 
     L.control
       .scale({ imperial: false, maxWidth: 140, position: "bottomleft" })
@@ -382,12 +387,12 @@ export default function BavariaRouteMap({
     if (!map) return;
 
     if (mode === "all") {
-      map.flyToBounds(REGION_BOUNDS, { padding: [18, 18], duration: 0.65 });
+      map.flyToBounds(REGION_BOUNDS, { padding: [10, 10], duration: 0.65 });
     } else if (mode === "oberland") {
-      map.flyToBounds(OBERLAND_BOUNDS, { padding: [12, 12], duration: 0.65 });
+      map.flyToBounds(OBERLAND_BOUNDS, { padding: [10, 10], duration: 0.65 });
     } else {
       const { lat, lon } = interpolateRoutePosition(route, currentKm);
-      map.flyTo([lat, lon], 10, { duration: 0.65 });
+      map.flyTo([lat, lon], 10.5, { duration: 0.65 });
     }
   };
 
@@ -519,7 +524,7 @@ export default function BavariaRouteMap({
       {/* Real Illustrated Leaflet Map Container + Animated Cartoon Clouds & Soaring Eagle */}
       <div
         className={`relative w-full transition-all duration-300 overflow-hidden ${activeCfg.filterClass} ${
-          expanded ? "h-[410px] sm:h-[480px]" : "h-[260px] sm:h-[310px]"
+          expanded ? "h-[450px] sm:h-[520px]" : "h-[300px] sm:h-[360px]"
         }`}
       >
         <div ref={containerRef} className="w-full h-full" />
