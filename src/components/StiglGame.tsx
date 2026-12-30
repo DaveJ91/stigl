@@ -1179,7 +1179,7 @@ export default function StiglGame() {
                             autoComplete="off"
                             autoCorrect="off"
                             spellCheck={false}
-                            className="relative z-10 flex-1 min-w-0 rounded-xl border border-[#C8B99D] bg-[#FFFDF8] px-4 py-2.5 text-base text-[#162C42] placeholder:text-[#8E877A] focus:bg-white focus:border-[#D4962A] focus:outline-none transition-colors shadow-inner"
+                            className="relative z-10 flex-1 min-w-0 rounded-xl border border-[#C8B99D] bg-[#FFFDF8] px-4 py-2.5 font-serif-display text-lg font-semibold text-[#162C42] placeholder:text-[#8E877A] placeholder:font-normal focus:bg-white focus:border-[#D4962A] focus:outline-none transition-colors shadow-inner"
                           />
                           <button
                             type="submit"
@@ -1335,7 +1335,7 @@ export default function StiglGame() {
                         </div>
 
                         <div className="flex items-baseline gap-2.5 justify-center sm:justify-start flex-wrap">
-                          <span className="font-display text-2xl font-bold text-[#0F2438]">
+                          <span className="font-serif-display text-2xl sm:text-3xl font-bold text-[#162C42]">
                             {lastResult.matchedLabel ??
                               (lastResult.timedOut
                                 ? ui.timedOutTitle
@@ -1372,7 +1372,7 @@ export default function StiglGame() {
                       {rarestSamples.map((a) => (
                         <span
                           key={a.label}
-                          className="px-2 py-0.5 rounded-full bg-white text-[#6B4A10] border border-[#E2A528]/30 font-medium"
+                          className="px-2.5 py-0.5 rounded-full bg-[#FFFDF8] text-[#6B4A10] border border-[#D4962A]/40 font-serif-display font-semibold"
                         >
                           {a.label}
                         </span>
@@ -1640,14 +1640,14 @@ export default function StiglGame() {
                             {ui.stageOf(idx + 1, 7)} ·{" "}
                             {getCategoryLabel(res.category, locale)}
                           </div>
-                          <div className="text-sm font-semibold text-[#0F2438] truncate group-hover:text-[#004B87]">
+                          <div className="text-sm font-serif-display font-bold text-[#162C42] truncate group-hover:text-[#153B5E]">
                             {locale === "en"
                               ? res.promptEn ?? res.prompt
                               : res.prompt}
                           </div>
-                          <div className="text-xs text-[#475569]">
+                          <div className="text-xs text-[#4E5F6E]">
                             {ui.yourPick}{" "}
-                            <strong className="text-[#0F2438]">
+                            <strong className="font-serif-display text-[#162C42]">
                               {res.matchedLabel ?? ui.noMatch}
                             </strong>{" "}
                             · {tierName(res.tier)}
@@ -1679,7 +1679,7 @@ export default function StiglGame() {
                             {eagles.map((e) => (
                               <span
                                 key={e.label}
-                                className="px-2 py-0.5 rounded-full bg-[#FFF8E6] text-[#6B4A10] border border-[#E2A528]/30 font-medium"
+                                className="px-2.5 py-0.5 rounded-full bg-[#FFF8E6] text-[#6B4A10] border border-[#D4962A]/35 font-serif-display font-semibold"
                               >
                                 {e.label}
                               </span>
