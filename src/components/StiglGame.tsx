@@ -1115,7 +1115,7 @@ export default function StiglGame() {
               {floatingScore && (
                 <div
                   key={floatingScore.id}
-                  className="pointer-events-none fixed left-1/2 top-44 z-[1300] px-4 py-1.5 rounded-full bg-white shadow-lg border-2 font-display font-bold text-lg animate-float-score"
+                  className="pointer-events-none fixed left-1/2 top-44 z-[1300] px-4 py-1.5 rounded-full heimat-paper shadow-lg border-2 font-serif-display font-bold text-lg animate-float-score"
                   style={{
                     borderColor: floatingScore.accent,
                     color: floatingScore.accent,
@@ -1495,7 +1495,7 @@ export default function StiglGame() {
               <div className="relative z-10 space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#BEE3F8]">
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#EFE8D8]">
                     <span>
                       {puzzle.isRandomMix
                         ? `Stigl ${ui.randomMixTitle}`
@@ -1506,33 +1506,33 @@ export default function StiglGame() {
                     <span>{route.name}</span>
                   </div>
                   <div className="flex items-baseline gap-2.5">
-                    <span className="font-mono-num text-4xl sm:text-5xl font-bold text-[#FFD65A]">
+                    <span className="font-mono-num text-4xl sm:text-5xl font-bold text-[#FFD86B]">
                       {displayKm} km
                     </span>
-                    <span className="text-sm text-[#BEE3F8] font-mono-num">
+                    <span className="text-sm text-[#EFE8D8] font-mono-num">
                       / {route.maxKm} km
                     </span>
                   </div>
-                  <p className="text-sm text-white/90">
+                  <p className="text-sm text-[#FFFDF8]/92">
                     {ui.checkpointReached}{" "}
-                    <strong>{reachedCheckpoint.name}</strong> (
+                    <strong className="font-serif-display">{reachedCheckpoint.name}</strong> (
                     {reachedCheckpoint.region})
                   </p>
                 </div>
 
                 {/* Wolpertinger Special Trophy */}
                 {earnedWolpertinger && (
-                  <div className="flex items-center gap-2.5 rounded-xl bg-white/12 border border-[#FFD65A]/45 px-3.5 py-2.5 animate-badge-reveal">
+                  <div className="flex items-center gap-2.5 rounded-xl bg-white/12 border border-[#FFD86B]/50 px-3.5 py-2.5 animate-badge-reveal">
                     <img
                       src={WOLPERTINGER_META.badgeSrc}
                       alt="Wolpertinger"
                       className="w-12 h-12 object-contain animate-float"
                     />
                     <div>
-                      <div className="text-xs font-bold text-[#FFD65A]">
+                      <div className="font-serif-display text-xs font-bold text-[#FFD86B]">
                         {ui.wolpertingerUnlocked}
                       </div>
-                      <div className="text-[11px] text-[#DCEEFB]">
+                      <div className="text-[11px] text-[#EFE8D8]">
                         {ui.wolpertingerSub}
                       </div>
                     </div>
@@ -1542,9 +1542,9 @@ export default function StiglGame() {
 
               {/* Newly Unlocked Achievements Strip */}
               {newlyUnlockedIds.length > 0 && (
-                <div className="rounded-xl bg-white/12 border border-[#FFD65A]/35 px-3.5 py-2.5 flex flex-wrap items-center gap-2 text-xs animate-card-enter">
-                  <Award className="h-4 w-4 text-[#FFD65A] shrink-0" />
-                  <span className="font-semibold text-[#FFD65A]">
+                <div className="rounded-xl bg-white/12 border border-[#FFD86B]/40 px-3.5 py-2.5 flex flex-wrap items-center gap-2 text-xs animate-card-enter">
+                  <Award className="h-4 w-4 text-[#FFD86B] shrink-0" />
+                  <span className="font-semibold text-[#FFD86B]">
                     {ui.newAchievement}
                   </span>
                   {newlyUnlockedIds.map((id) => {
@@ -1553,7 +1553,7 @@ export default function StiglGame() {
                     return (
                       <span
                         key={id}
-                        className="px-2 py-0.5 rounded-full bg-[#FFD65A] text-[#092742] font-bold"
+                        className="px-2 py-0.5 rounded-full bg-[#FFD86B] text-[#153B5E] font-bold"
                       >
                         {def.emoji}{" "}
                         {locale === "en" ? def.titleEn : def.titleDe}
@@ -1583,10 +1583,10 @@ export default function StiglGame() {
                           {m.emoji}
                         </div>
                       )}
-                      <span className="font-mono-num text-[11px] font-bold text-[#FFD65A] mt-1">
+                      <span className="font-mono-num text-[11px] font-bold text-[#FFD86B] mt-1">
                         +{res.distanceKm}
                       </span>
-                      <span className="text-[10px] text-[#BEE3F8] hidden sm:block truncate max-w-full">
+                      <span className="text-[10px] text-[#EFE8D8] hidden sm:block truncate max-w-full">
                         #{idx + 1}
                       </span>
                     </div>
@@ -1599,7 +1599,7 @@ export default function StiglGame() {
                 <button
                   type="button"
                   onClick={handleCopyShare}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#FFD65A] hover:bg-[#F5C53A] text-[#092742] font-bold text-sm btn-tactile cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#FFD86B] hover:bg-[#F5C53A] text-[#153B5E] font-serif-display font-bold text-sm btn-tactile cursor-pointer"
                 >
                   {copied ? (
                     <>

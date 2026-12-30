@@ -21,8 +21,8 @@ interface Particle {
   decay: number;
 }
 
-const COLORS_EPIC = ["#008CD2", "#004B87", "#FFD65A", "#FFFFFF", "#2E8B57", "#D94B5A"];
-const COLORS_MED = ["#008CD2", "#004B87", "#FFD65A", "#FFFFFF", "#2E8B57"];
+const COLORS_EPIC = ["#2B74A8", "#153B5E", "#D4962A", "#FFFDF8", "#2C6B43", "#B83B3B"];
+const COLORS_MED = ["#2B74A8", "#153B5E", "#D4962A", "#FFFDF8", "#2C6B43"];
 
 export default function ConfettiCanvas({
   burstKey,
