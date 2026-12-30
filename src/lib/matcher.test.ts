@@ -65,3 +65,24 @@ test("rejects unrelated or too-short inputs", () => {
   assert.equal(matchAnswer("Atlantik", SAMPLE_LAKES), null);
   assert.equal(matchAnswer("Gardasee", SAMPLE_LAKES), null);
 });
+
+test("matches German street abbreviations, St./Sankt, and U-Bahnhof prefixes", () => {
+  const stations: AnswerEntry[] = [
+    { label: "Giselastraße", tier: 2 },
+    { label: "Machtlfinger Straße", tier: 6 },
+    { label: "St.-Quirin-Platz", tier: 5 },
+    { label: "Frankfurter Ring", tier: 4 },
+  ];
+  assert.equal(matchAnswer("Giselastr.", stations)?.entry.label, "Giselastraße");
+  assert.equal(matchAnswer("Giselastr", stations)?.entry.label, "Giselastraße");
+  assert.equal(matchAnswer("Machtlfinger Str.", stations)?.entry.label, "Machtlfinger Straße");
+  assert.equal(matchAnswer("Sankt Quirin Platz", stations)?.entry.label, "St.-Quirin-Platz");
+  assert.equal(matchAnswer("U-Bahnhof Frankfurter Ring", stations)?.entry.label, "Frankfurter Ring");
+
+  const plates: AnswerEntry[] = [
+    { label: "M", aliases: ["München"], tier: 1 },
+    { label: "A", aliases: ["Augsburg"], tier: 1 },
+  ];
+  assert.equal(matchAnswer("M", plates)?.entry.label, "M");
+  assert.equal(matchAnswer("A", plates)?.entry.label, "A");
+});

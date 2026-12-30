@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DAILY_PUZZLES, createRandomMixPuzzle } from "./puzzles.ts";
 import { BAVARIA_ROUTES } from "./routes.ts";
-import { normalizeGerman } from "../lib/matcher.ts";
+import { matchAnswer, normalizeGerman } from "../lib/matcher.ts";
 
 test("21 daily puzzles each have 7 stages, valid routes, all 6 tiers, and EN translations", () => {
   assert.equal(DAILY_PUZZLES.length, 21);
@@ -52,4 +52,27 @@ test("createRandomMixPuzzle builds a valid 7-stage mixed tour", () => {
   assert.equal(mix.isRandomMix, true);
   assert.equal(mix.questions.length, 7);
   assert.ok(BAVARIA_ROUTES[mix.routeId]);
+});
+
+test("Munich U-Bahn question includes all 96 stations including Milbertshofen & Petuelring", () => {
+  const day2 = DAILY_PUZZLES.find((p) => p.dayNumber === 2);
+  const ubahn = day2?.questions.find((q) => q.id === "d2-q2");
+  assert.ok(ubahn, "d2-q2 missing");
+  assert.equal(ubahn.answers.length, 96, `Expected 96 U-Bahn stations, got ${ubahn.answers.length}`);
+
+  for (const sample of [
+    "Milbertshofen",
+    "Petuelring",
+    "Frankfurter Ring",
+    "OEZ",
+    "Giselastr.",
+    "U-Bahnhof Am Hart",
+    "Sankt Quirin Platz",
+    "Moosacher St.-Martins-Platz",
+    "Haderner Stern",
+    "Therese-Giehse-Allee",
+    "Basler Str.",
+  ]) {
+    assert.ok(matchAnswer(sample, ubahn.answers), `U-Bahn station not recognized: ${sample}`);
+  }
 });

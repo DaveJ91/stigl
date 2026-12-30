@@ -5,6 +5,19 @@ const COMMON_PREFIXES = [
   "der ",
   "die ",
   "das ",
+  "the ",
+  "u bahnhof ",
+  "u bahn ",
+  "ubahn ",
+  "s bahnhof ",
+  "s bahn ",
+  "sbahn ",
+  "bahnhof ",
+  "bhf ",
+  "haltestelle ",
+  "muenchen ",
+  "munchen ",
+  "munich ",
   "st ",
   "sankt ",
   "bad ",
@@ -13,6 +26,9 @@ const COMMON_PREFIXES = [
   "burg ",
   "brauerei ",
   "braeu ",
+  "lake ",
+  "mount ",
+  "mt ",
   "fc ",
   "tsv ",
   "spvgg ",
@@ -21,6 +37,42 @@ const COMMON_PREFIXES = [
   "sc ",
   "vfb ",
 ];
+
+function expandGermanAbbreviations(norm: string): string {
+  return norm
+    .replace(/\bst\b/g, "sankt")
+    .replace(/([a-z]{3,})str(?=\s|$)/g, "$1strasse")
+    .replace(/\bstr(?=\s|$)/g, "strasse")
+    .replace(/\bhbf\b/g, "hauptbahnhof")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function buildForms(raw: string, stripPrefixes: boolean): string[] {
+  const normG = normalizeGerman(raw);
+  const normP = normalizePlain(raw);
+  const set = new Set<string>();
+
+  const addWithVariants = (s: string) => {
+    if (!s) return;
+    set.add(s);
+    const expanded = expandGermanAbbreviations(s);
+    if (expanded) set.add(expanded);
+    if (stripPrefixes) {
+      const stripped = stripLeadingPrefix(s);
+      if (stripped) {
+        set.add(stripped);
+        const strippedExp = expandGermanAbbreviations(stripped);
+        if (strippedExp) set.add(strippedExp);
+      }
+    }
+  };
+
+  addWithVariants(normG);
+  addWithVariants(normP);
+
+  return [...set];
+}
 
 /**
  * Primary German & Bairisch normalizer (umlauts folded to ae/oe/ue, ß -> ss).
@@ -129,28 +181,28 @@ export function matchAnswer(
   stripPrefixes = true
 ): MatchResult | null {
   const normG = normalizeGerman(input);
-  const normP = normalizePlain(input);
-  if (!normG || normG.length < 2) return null;
+  if (!normG) return null;
 
-  const inputVariants = new Set<string>([normG, normP]);
-  if (stripPrefixes) {
-    inputVariants.add(stripLeadingPrefix(normG));
-    inputVariants.add(stripLeadingPrefix(normP));
+  const inputForms = buildForms(input, stripPrefixes);
+  const inputExactSet = new Set<string>(inputForms);
+  // Also allow space-collapsed exact matching for German compounds (length >= 5)
+  for (const f of inputForms) {
+    const compact = f.replace(/\s+/g, "");
+    if (compact.length >= 5) inputExactSet.add(compact);
   }
 
   // Pass 1: exact normalized match
   for (const entry of answers) {
     const candidates = [entry.label, ...(entry.aliases ?? [])];
     for (const cand of candidates) {
-      const cg = normalizeGerman(cand);
-      const cp = normalizePlain(cand);
-      const candSet = new Set<string>([cg, cp]);
-      if (stripPrefixes) {
-        candSet.add(stripLeadingPrefix(cg));
-        candSet.add(stripLeadingPrefix(cp));
+      const candForms = buildForms(cand, stripPrefixes);
+      const candExactSet = new Set<string>(candForms);
+      for (const cf of candForms) {
+        const compact = cf.replace(/\s+/g, "");
+        if (compact.length >= 5) candExactSet.add(compact);
       }
-      for (const iv of inputVariants) {
-        if (candSet.has(iv)) {
+      for (const iv of inputExactSet) {
+        if (candExactSet.has(iv)) {
           return {
             entry,
             distanceKm: getTierDistance(entry.tier),
@@ -168,13 +220,9 @@ export function matchAnswer(
   for (const entry of answers) {
     const candidates = [entry.label, ...(entry.aliases ?? [])];
     for (const cand of candidates) {
-      const cg = normalizeGerman(cand);
-      const cp = normalizePlain(cand);
-      const candForms = stripPrefixes
-        ? [cg, cp, stripLeadingPrefix(cg), stripLeadingPrefix(cp)]
-        : [cg, cp];
+      const candForms = buildForms(cand, stripPrefixes);
 
-      for (const iv of inputVariants) {
+      for (const iv of inputForms) {
         for (const cf of candForms) {
           if (!cf || Math.abs(iv.length - cf.length) > 2) continue;
           const limit = maxAllowedEdits(Math.min(iv.length, cf.length));
