@@ -12,11 +12,11 @@ Jede der **7 täglichen Etappen** hat viele richtige Antworten. Entscheidend ist
 
 ## Spielprinzip
 
-- **7 Etappen pro Tag:** 1 Frage aus jedem der 7 Themenfelder (*München & Stadtteile*, *Seen, Gipfel & Almen*, *Orte, Schlösser & Regionen*, *Biergärten, Brauereien & Wirtshaus*, *Dialekt, Brauchtum & Feste*, *Sport, Berge & Vereine*, *Film, Musik & Alltag*).
-- **25 Sekunden oder Gemütlich-Modus:** Freitext-Eingabe mit 25-Sekunden-Timer oder entspanntem *Gemütlich-Modus* ohne Zeitdruck.
-- **Erster Treffer zählt, Fehlversuche kosten nix:** Tippe so oft du willst, bis eine gültige Antwort einloggt.
-- **Deutsch- & Bairisch-Toleranz:** Automatische Normalisierung von Umlauten (`ä/ö/ü ↔ ae/oe/ue ↔ a/o/u`), `ß ↔ ss`, Präfixen (*Bad, Schloss, Kloster, St.*), Dialekt-Aliasen (*Minga, Oachkatzl, Kini*) und Tippfehlern.
-- **14-Tage-Archiv & Gipfelbuch:** 98 handverlesene Fragen mit *Wusstest du?*-Fakten, lokalen Streaks (`localStorage`) und spoilerfreier WhatsApp-Teilen-Karte.
+- **7 Etappen pro Tag (DE & EN):** 21 kuratierte Touren (147 Fragen) plus endloser **Zufalls-Mix** — von Geografie, Biergärten & Dialekt bis hin zu Pausenhof-Nostalgie, Freibad-Eis und S-Bahn-Alltag. Sofort umschaltbar zwischen **Deutsch (`DE`)** und **Englisch (`EN`)**.
+- **25 Sekunden oder Gemütlich-Modus:** Freitext-Eingabe mit 25-Sekunden-Timer oder entspanntem *Gemütlich-Modus* ohne Zeitdruck, plus **1× Kompass-Tipp** pro Tour.
+- **Erster Treffer zählt, Fehlversuche kosten nix:** Tippe so oft du willst, bis eine gültige Antwort einloggt — begleitet von Physik-Konfetti, sanften Alpen-Klängen (stumm schaltbar) und gleitender Straßen-Animation.
+- **Deutsch-, Englisch- & Bairisch-Toleranz:** Automatische Normalisierung von Umlauten (`ä/ö/ü ↔ ae/oe/ue ↔ a/o/u`), `ß ↔ ss`, Präfixen (*Bad, Schloss, Kloster, St.*), Dialekt- & Englisch-Aliasen (*Minga, Oachkatzl, Kini, Pretzel*) und Tippfehlern.
+- **Gipfelbuch, Ränge & Trophäen:** Bergsteiger-Ränge (*Flachlandtiroler → Steinadler-Legende*), 7 freischaltbare Trophäen, lokale Streaks (`localStorage`) und spoilerfreie WhatsApp-Teilen-Karte.
 
 ---
 

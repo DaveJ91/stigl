@@ -1,3 +1,5 @@
+export type Locale = "de" | "en";
+
 export type RarityTier = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export type QuestionCategory =
@@ -7,7 +9,9 @@ export type QuestionCategory =
   | "Biergärten, Brauereien & Wirtshaus"
   | "Dialekt, Brauchtum & Feste"
   | "Sport, Berge & Vereine"
-  | "Film, Musik & Alltag";
+  | "Film, Musik & Alltag"
+  | "Pausenhof & Kindheit"
+  | "Typisch Bayern-Alltag";
 
 export interface AnswerEntry {
   label: string;
@@ -19,8 +23,10 @@ export interface StiglQuestion {
   id: string;
   category: QuestionCategory;
   prompt: string;
+  promptEn?: string;
   hint?: string;
   funFact: string;
+  funFactEn?: string;
   stripPrefixes?: boolean;
   answers: AnswerEntry[];
 }
@@ -28,7 +34,9 @@ export interface StiglQuestion {
 export interface DailyPuzzle {
   dayNumber: number;
   title: string;
+  titleEn?: string;
   routeId: string;
+  isRandomMix?: boolean;
   questions: StiglQuestion[];
 }
 
@@ -40,11 +48,13 @@ export interface RouteCheckpoint {
   lon: number;
   elevationM: number;
   note: string;
+  noteEn?: string;
 }
 
 export interface BavariaRoute {
   id: string;
   name: string;
+  nameEn?: string;
   subtitle: string;
   maxKm: number;
   waypoints: [number, number][]; // [lat, lon]
@@ -55,6 +65,7 @@ export interface StageResult {
   questionId: string;
   category: QuestionCategory;
   prompt: string;
+  promptEn?: string;
   userInput: string;
   matchedLabel: string | null;
   tier: RarityTier;
@@ -62,6 +73,8 @@ export interface StageResult {
   timedOut: boolean;
   skipped: boolean;
   attempts: number;
+  answerTimeMs?: number;
+  usedHint?: boolean;
 }
 
 export interface CompletedRun {
@@ -74,7 +87,17 @@ export interface CompletedRun {
   earnedWolpertinger: boolean;
   gemuetlichMode: boolean;
   completedAt: string;
+  isRandomMix?: boolean;
 }
+
+export type AchievementId =
+  | "first_tour"
+  | "eagle_spotter"
+  | "wolpertinger"
+  | "lightning_fast"
+  | "no_fog"
+  | "streak_three"
+  | "marathon_500";
 
 export interface PlayerStats {
   gamesPlayed: number;
@@ -85,5 +108,8 @@ export interface PlayerStats {
   bestKm: number;
   steinadlerCount: number;
   wolpertingerCount: number;
+  perfectRuns: number;
+  fastestAnswerMs: number | null;
+  unlockedAchievements: AchievementId[];
   tierHistogram: Record<RarityTier, number>;
 }

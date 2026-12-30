@@ -1,5 +1,12 @@
-import type { CompletedRun, PlayerStats, RarityTier } from "@/types/game";
+import type {
+  AchievementId,
+  CompletedRun,
+  Locale,
+  PlayerStats,
+  RarityTier,
+} from "@/types/game";
 import { TIER_META } from "@/lib/tiers";
+import { evaluateNewAchievements } from "@/lib/gamification";
 
 const RUNS_KEY = "stigl_v1_runs";
 const STATS_KEY = "stigl_v1_stats";
@@ -7,6 +14,8 @@ const PREFS_KEY = "stigl_v1_prefs";
 
 export interface UserPrefs {
   gemuetlichMode: boolean;
+  locale: Locale;
+  soundMuted: boolean;
 }
 
 export function getBerlinDateKey(date = new Date()): string {
@@ -41,6 +50,9 @@ export function getDefaultStats(): PlayerStats {
     bestKm: 0,
     steinadlerCount: 0,
     wolpertingerCount: 0,
+    perfectRuns: 0,
+    fastestAnswerMs: null,
+    unlockedAchievements: [],
     tierHistogram: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
   };
 }
@@ -59,19 +71,29 @@ export function loadStats(): PlayerStats {
   if (typeof window === "undefined") return getDefaultStats();
   try {
     const raw = window.localStorage.getItem(STATS_KEY);
-    return raw ? { ...getDefaultStats(), ...(JSON.parse(raw) as PlayerStats) } : getDefaultStats();
+    return raw
+      ? { ...getDefaultStats(), ...(JSON.parse(raw) as Partial<PlayerStats>) }
+      : getDefaultStats();
   } catch {
     return getDefaultStats();
   }
 }
 
 export function loadPrefs(): UserPrefs {
-  if (typeof window === "undefined") return { gemuetlichMode: false };
+  if (typeof window === "undefined") {
+    return { gemuetlichMode: false, locale: "de", soundMuted: false };
+  }
   try {
     const raw = window.localStorage.getItem(PREFS_KEY);
-    return raw ? (JSON.parse(raw) as UserPrefs) : { gemuetlichMode: false };
+    if (!raw) return { gemuetlichMode: false, locale: "de", soundMuted: false };
+    const parsed = JSON.parse(raw) as Partial<UserPrefs>;
+    return {
+      gemuetlichMode: Boolean(parsed.gemuetlichMode),
+      locale: parsed.locale === "en" ? "en" : "de",
+      soundMuted: Boolean(parsed.soundMuted),
+    };
   } catch {
-    return { gemuetlichMode: false };
+    return { gemuetlichMode: false, locale: "de", soundMuted: false };
   }
 }
 
@@ -92,10 +114,15 @@ function isYesterday(prevKey: string, currKey: string): boolean {
   return currMs - prevMs === 86_400_000;
 }
 
-export function saveCompletedRun(run: CompletedRun): PlayerStats {
+export function saveCompletedRun(run: CompletedRun): {
+  stats: PlayerStats;
+  newlyUnlocked: AchievementId[];
+} {
   const runs = loadRuns();
-  const alreadyCompleted = Boolean(runs[run.dayNumber]);
-  runs[run.dayNumber] = run;
+  const alreadyCompleted = !run.isRandomMix && Boolean(runs[run.dayNumber]);
+  if (!run.isRandomMix) {
+    runs[run.dayNumber] = run;
+  }
 
   const stats = loadStats();
   if (!alreadyCompleted) {
@@ -116,13 +143,30 @@ export function saveCompletedRun(run: CompletedRun): PlayerStats {
     stats.bestStreak = Math.max(stats.bestStreak, stats.currentStreak);
     stats.lastPlayedDateKey = run.dateKey;
 
+    if (run.stages.length === 7 && run.stages.every((s) => s.tier > 0)) {
+      stats.perfectRuns += 1;
+    }
+
     for (const s of run.stages) {
       stats.tierHistogram[s.tier] = (stats.tierHistogram[s.tier] ?? 0) + 1;
       if (s.tier === 6) stats.steinadlerCount += 1;
+      if (s.tier > 0 && s.answerTimeMs !== undefined) {
+        stats.fastestAnswerMs =
+          stats.fastestAnswerMs === null
+            ? s.answerTimeMs
+            : Math.min(stats.fastestAnswerMs, s.answerTimeMs);
+      }
     }
     if (run.earnedWolpertinger) {
       stats.wolpertingerCount += 1;
     }
+  }
+
+  const newlyUnlocked = evaluateNewAchievements(run, stats);
+  if (newlyUnlocked.length > 0) {
+    stats.unlockedAchievements = Array.from(
+      new Set([...(stats.unlockedAchievements ?? []), ...newlyUnlocked])
+    );
   }
 
   if (typeof window !== "undefined") {
@@ -133,28 +177,51 @@ export function saveCompletedRun(run: CompletedRun): PlayerStats {
       // ignore
     }
   }
-  return stats;
+  return { stats, newlyUnlocked };
 }
 
 export function buildShareText(
   run: CompletedRun,
   checkpointName: string,
-  streak: number
+  streak: number,
+  locale: Locale = "de"
 ): string {
   const emojis = run.stages
     .map((s) => TIER_META[s.tier as RarityTier].emoji)
     .join(" ");
   const eagles = run.stages.filter((s) => s.tier === 6).length;
   const extras: string[] = [];
-  if (streak > 0) extras.push(`🔥 Serie: ${streak} ${streak === 1 ? "Tag" : "Tage"}`);
+
+  if (locale === "en") {
+    if (streak > 0)
+      extras.push(`🔥 Streak: ${streak} ${streak === 1 ? "day" : "days"}`);
+    if (eagles > 0) extras.push(`🦅 ${eagles}× Golden Eagle`);
+    if (run.earnedWolpertinger) extras.push(`🦌 Wolpertinger`);
+
+    const label = run.isRandomMix ? "Stigl Random Mix" : `Stigl #${run.dayNumber}`;
+    return [
+      `⛰️ ${label} — ${run.totalKm} km (${checkpointName})`,
+      emojis,
+      extras.join(" · "),
+      run.gemuetlichMode ? "🌿 Relaxed Mode" : "⏱️ 25s Timer",
+      "https://davej91.github.io/stigl/",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  if (streak > 0)
+    extras.push(`🔥 Serie: ${streak} ${streak === 1 ? "Tag" : "Tage"}`);
   if (eagles > 0) extras.push(`🦅 ${eagles}× Steinadler`);
   if (run.earnedWolpertinger) extras.push(`🦌 Wolpertinger`);
 
+  const label = run.isRandomMix ? "Stigl Zufalls-Mix" : `Stigl #${run.dayNumber}`;
   return [
-    `⛰️ Stigl #${run.dayNumber} — ${run.totalKm} km (${checkpointName})`,
+    `⛰️ ${label} — ${run.totalKm} km (${checkpointName})`,
     emojis,
     extras.join(" · "),
     run.gemuetlichMode ? "🌿 Gemütlich-Modus" : "⏱️ 25s-Modus",
+    "https://davej91.github.io/stigl/",
   ]
     .filter(Boolean)
     .join("\n");

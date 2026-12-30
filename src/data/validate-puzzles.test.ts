@@ -1,17 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DAILY_PUZZLES } from "./puzzles.ts";
+import { DAILY_PUZZLES, createRandomMixPuzzle } from "./puzzles.ts";
 import { BAVARIA_ROUTES } from "./routes.ts";
 import { normalizeGerman } from "../lib/matcher.ts";
 
-test("14 daily puzzles each have 7 stages and valid routes", () => {
-  assert.equal(DAILY_PUZZLES.length, 14);
+test("21 daily puzzles each have 7 stages, valid routes, all 6 tiers, and EN translations", () => {
+  assert.equal(DAILY_PUZZLES.length, 21);
   const seenDays = new Set<number>();
 
   for (const puzzle of DAILY_PUZZLES) {
     assert.ok(!seenDays.has(puzzle.dayNumber), `Duplicate day ${puzzle.dayNumber}`);
     seenDays.add(puzzle.dayNumber);
     assert.ok(BAVARIA_ROUTES[puzzle.routeId], `Invalid route ${puzzle.routeId}`);
+    assert.ok(puzzle.titleEn && puzzle.titleEn.length > 3, `Missing titleEn for day ${puzzle.dayNumber}`);
     assert.equal(
       puzzle.questions.length,
       7,
@@ -20,7 +21,9 @@ test("14 daily puzzles each have 7 stages and valid routes", () => {
 
     for (const q of puzzle.questions) {
       assert.ok(q.prompt.length > 10, `Short prompt in ${q.id}`);
+      assert.ok(q.promptEn && q.promptEn.length > 10, `Missing promptEn in ${q.id}`);
       assert.ok(q.funFact.length > 15, `Short funFact in ${q.id}`);
+      assert.ok(q.funFactEn && q.funFactEn.length > 15, `Missing funFactEn in ${q.id}`);
       assert.ok(q.answers.length >= 12, `Too few answers in ${q.id}`);
 
       const tiersPresent = new Set(q.answers.map((a) => a.tier));
@@ -42,4 +45,11 @@ test("14 daily puzzles each have 7 stages and valid routes", () => {
       }
     }
   }
+});
+
+test("createRandomMixPuzzle builds a valid 7-stage mixed tour", () => {
+  const mix = createRandomMixPuzzle();
+  assert.equal(mix.isRandomMix, true);
+  assert.equal(mix.questions.length, 7);
+  assert.ok(BAVARIA_ROUTES[mix.routeId]);
 });

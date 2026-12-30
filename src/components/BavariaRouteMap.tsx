@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { Compass, Layers, Maximize2, Minimize2, Mountain } from "lucide-react";
-import type { BavariaRoute } from "@/types/game";
+import type { BavariaRoute, Locale } from "@/types/game";
 import { getReachedCheckpoint, interpolateRoutePosition } from "@/data/routes";
+import { getUi } from "@/lib/i18n";
 
 interface BavariaRouteMapProps {
   route: BavariaRoute;
   currentKm: number;
+  locale: Locale;
   expandedDefault?: boolean;
 }
 
@@ -19,7 +21,6 @@ const TILE_CONFIG: Record<
   {
     url: string;
     attribution: string;
-    label: string;
     maxZoom: number;
     filterClass: string;
   }
@@ -28,7 +29,6 @@ const TILE_CONFIG: Record<
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}",
     attribution:
       "© National Geographic, Esri, Garmin, HERE, UNEP-WCMC, OpenStreetMap",
-    label: "Atlas",
     maxZoom: 12,
     filterClass: "stigl-map-atlas",
   },
@@ -36,7 +36,6 @@ const TILE_CONFIG: Record<
     url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
     attribution:
       '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://opentopomap.org" target="_blank" rel="noreferrer">OpenTopoMap</a>',
-    label: "Alpen-Topo",
     maxZoom: 15,
     filterClass: "stigl-map-topo",
   },
@@ -44,13 +43,11 @@ const TILE_CONFIG: Record<
     url: "https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",
     attribution:
       '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · CyclOSM',
-    label: "Wanderkarte",
     maxZoom: 16,
     filterClass: "stigl-map-wander",
   },
 };
 
-// True Southern Bavaria + Allgäu/Bodensee + Augsburg + Austrian borderlands bounds
 const REGION_BOUNDS: L.LatLngBoundsExpression = [
   [47.24, 9.56],
   [48.46, 13.14],
@@ -61,7 +58,6 @@ const OBERLAND_BOUNDS: L.LatLngBoundsExpression = [
   [48.18, 12.18],
 ];
 
-// Charming illustrated miniature Bavarian landmarks pinned at exact real GPS coordinates
 interface IllustratedLandmark {
   name: string;
   subtitle: string;
@@ -73,7 +69,7 @@ interface IllustratedLandmark {
 const ILLUSTRATED_LANDMARKS: IllustratedLandmark[] = [
   {
     name: "Frauenkirche · München",
-    subtitle: "519 m · Wahrzeichen der Landeshauptstadt",
+    subtitle: "519 m · Twin domes of Munich",
     lat: 48.1386,
     lon: 11.5736,
     svg: `<svg viewBox="0 0 32 32" width="28" height="28">
@@ -99,7 +95,7 @@ const ILLUSTRATED_LANDMARKS: IllustratedLandmark[] = [
   },
   {
     name: "Leuchtturm · Lindau (Bodensee)",
-    subtitle: "401 m · Hafeninsel am Bayerischen Bodensee",
+    subtitle: "401 m · Lake Constance Harbour Island",
     lat: 47.5435,
     lon: 9.6838,
     svg: `<svg viewBox="0 0 32 32" width="24" height="24">
@@ -112,7 +108,7 @@ const ILLUSTRATED_LANDMARKS: IllustratedLandmark[] = [
   },
   {
     name: "Schloss Neuschwanstein · Füssen",
-    subtitle: "965 m · Märchenschloss im Ostallgäu",
+    subtitle: "965 m · Fairytale Castle in Ostallgäu",
     lat: 47.5576,
     lon: 10.7498,
     svg: `<svg viewBox="0 0 32 32" width="26" height="26">
@@ -126,7 +122,7 @@ const ILLUSTRATED_LANDMARKS: IllustratedLandmark[] = [
   },
   {
     name: "Zugspitze · 2.962 m",
-    subtitle: "Höchster Gipfel Deutschlands · Werdenfels",
+    subtitle: "Germany's Highest Peak · Werdenfels",
     lat: 47.4211,
     lon: 10.9854,
     svg: `<svg viewBox="0 0 32 32" width="27" height="27">
@@ -139,7 +135,7 @@ const ILLUSTRATED_LANDMARKS: IllustratedLandmark[] = [
   },
   {
     name: "Oberland · Tegernsee & Schliersee",
-    subtitle: "747 m · Bauernhöfe, Almwiesen & Berge",
+    subtitle: "747 m · Farmhouses, Alpine Meadows & Peaks",
     lat: 47.716,
     lon: 11.737,
     svg: `<svg viewBox="0 0 32 32" width="25" height="25">
@@ -152,7 +148,7 @@ const ILLUSTRATED_LANDMARKS: IllustratedLandmark[] = [
   },
   {
     name: "St. Bartholomä · Königssee",
-    subtitle: "603 m · Nationalpark Berchtesgaden",
+    subtitle: "603 m · Berchtesgaden National Park",
     lat: 47.545,
     lon: 12.972,
     svg: `<svg viewBox="0 0 32 32" width="26" height="26">
@@ -168,13 +164,16 @@ const ILLUSTRATED_LANDMARKS: IllustratedLandmark[] = [
 export default function BavariaRouteMap({
   route,
   currentKm,
+  locale,
   expandedDefault = false,
 }: BavariaRouteMapProps) {
+  const ui = getUi(locale);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
-  const routeLayerGroupRef = useRef<L.LayerGroup | null>(null);
-  const landmarkLayerGroupRef = useRef<L.LayerGroup | null>(null);
+  const baseRouteGroupRef = useRef<L.LayerGroup | null>(null);
+  const dynamicProgressGroupRef = useRef<L.LayerGroup | null>(null);
+  const renderedKmRef = useRef<number>(currentKm);
 
   const [tileStyle, setTileStyle] = useState<TileStyle>("atlas");
   const [expanded, setExpanded] = useState(expandedDefault);
@@ -208,7 +207,7 @@ export default function BavariaRouteMap({
       maxZoom: cfg.maxZoom,
     }).addTo(map);
 
-    // Static illustrated Bavarian landmarks pinned at true GPS locations
+    // Static illustrated Bavarian landmarks pinned at true GPS coordinates
     const lmGroup = L.layerGroup().addTo(map);
     for (const lm of ILLUSTRATED_LANDMARKS) {
       const icon = L.divIcon({
@@ -226,22 +225,22 @@ export default function BavariaRouteMap({
           </div>`
         );
     }
-    landmarkLayerGroupRef.current = lmGroup;
 
-    routeLayerGroupRef.current = L.layerGroup().addTo(map);
+    baseRouteGroupRef.current = L.layerGroup().addTo(map);
+    dynamicProgressGroupRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
     return () => {
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
-      routeLayerGroupRef.current = null;
-      landmarkLayerGroupRef.current = null;
+      baseRouteGroupRef.current = null;
+      dynamicProgressGroupRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Switch illustrated map tile layer cleanly
+  // Switch tile layer cleanly
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -253,36 +252,27 @@ export default function BavariaRouteMap({
       attribution: cfg.attribution,
       maxZoom: cfg.maxZoom,
     }).addTo(map);
-    // Keep maxZoom clamped gracefully when switching into NatGeo Atlas (max z12)
     if (map.getZoom() > cfg.maxZoom) {
       map.setZoom(cfg.maxZoom);
     }
   }, [tileStyle]);
 
-  // Invalidate map size when expanded height changes
+  // Invalidate size on expand/collapse
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     const timer = window.setTimeout(() => {
       map.invalidateSize();
-    }, 220);
+    }, 230);
     return () => window.clearTimeout(timer);
   }, [expanded]);
 
-  // Render real road-following route ribbon, checkpoints, and animated wayfinder
+  // Render static full base road route when route changes
   useEffect(() => {
-    const map = mapRef.current;
-    const group = routeLayerGroupRef.current;
-    if (!map || !group) return;
-
+    const group = baseRouteGroupRef.current;
+    if (!group) return;
     group.clearLayers();
 
-    const { lat, lon, traveledWaypoints } = interpolateRoutePosition(
-      route,
-      currentKm
-    );
-
-    // 1. Subtle road shadow for depth over the illustrated atlas
     L.polyline(route.waypoints, {
       color: "#092742",
       weight: 9,
@@ -292,7 +282,6 @@ export default function BavariaRouteMap({
       smoothFactor: 1,
     }).addTo(group);
 
-    // 2. Warm parchment road casing
     L.polyline(route.waypoints, {
       color: "#FFFDF7",
       weight: 6.8,
@@ -302,7 +291,6 @@ export default function BavariaRouteMap({
       smoothFactor: 1,
     }).addTo(group);
 
-    // 3. Unvisited scenic road dashed track
     L.polyline(route.waypoints, {
       color: "#004B87",
       weight: 3,
@@ -312,70 +300,112 @@ export default function BavariaRouteMap({
       lineJoin: "round",
       smoothFactor: 1,
     }).addTo(group);
+  }, [route]);
 
-    // 4. Illuminated traveled Bavarian road ribbon (dual royal + glowing sky/gold core)
-    if (currentKm > 0 && traveledWaypoints.length >= 2) {
-      L.polyline(traveledWaypoints, {
-        color: "#004B87",
-        weight: 6.2,
-        opacity: 0.95,
-        lineCap: "round",
-        lineJoin: "round",
-        smoothFactor: 1,
-      }).addTo(group);
+  // Smooth physics-eased road gliding animation whenever currentKm updates!
+  useEffect(() => {
+    const map = mapRef.current;
+    const group = dynamicProgressGroupRef.current;
+    if (!map || !group) return;
 
-      L.polyline(traveledWaypoints, {
-        color: "#FFD65A",
-        weight: 2.6,
-        opacity: 0.95,
-        lineCap: "round",
-        lineJoin: "round",
-        smoothFactor: 1,
-      }).addTo(group);
-    }
+    const startKm = renderedKmRef.current;
+    const endKm = currentKm;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // 5. Route checkpoint markers
-    for (const cp of route.checkpoints) {
-      const isReached = currentKm >= cp.km;
-      const marker = L.circleMarker([cp.lat, cp.lon], {
-        radius: isReached ? 6.5 : 5,
-        color: "#FFFFFF",
-        weight: 2,
-        fillColor: isReached ? "#E2A528" : "#004B87",
-        fillOpacity: 1,
-      }).addTo(group);
-
-      marker.bindPopup(
-        `<div style="min-width:170px">
-          <div style="font-weight:700;color:#004B87;font-size:13px">${cp.name}</div>
-          <div style="color:#008CD2;font-size:11px;font-weight:600;margin-top:2px">${cp.region} · ${cp.km} km · ${cp.elevationM.toLocaleString("de-DE")} m</div>
-          <div style="color:#475569;font-size:11.5px;margin-top:4px">${cp.note}</div>
-        </div>`
-      );
-    }
-
-    // 6. Pulsing Bavarian Wayfinder Diamond at exact current road position
-    const wayfinderIcon = L.divIcon({
-      className: "",
-      html: `<div class="stigl-wayfinder">
-        <div class="stigl-wayfinder-ring"></div>
-        <div class="stigl-wayfinder-core"><div class="stigl-wayfinder-diamond"></div></div>
-      </div>`,
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-    });
-
-    L.marker([lat, lon], { icon: wayfinderIcon, zIndexOffset: 1000 })
-      .addTo(group)
-      .bindPopup(
-        `<div style="font-weight:700;color:#004B87;font-size:13px">Aktuelle Position · ${currentKm} km</div>
-         <div style="color:#475569;font-size:11.5px">Zuletzt erreicht: ${reached.name}</div>`
+    const drawProgressAt = (kmVal: number) => {
+      group.clearLayers();
+      const { lat, lon, traveledWaypoints } = interpolateRoutePosition(
+        route,
+        kmVal
       );
 
-    if (focusMode === "position" && currentKm > 0) {
-      map.flyTo([lat, lon], 10, { duration: 0.7 });
+      if (kmVal > 0 && traveledWaypoints.length >= 2) {
+        L.polyline(traveledWaypoints, {
+          color: "#004B87",
+          weight: 6.2,
+          opacity: 0.95,
+          lineCap: "round",
+          lineJoin: "round",
+          smoothFactor: 1,
+        }).addTo(group);
+
+        L.polyline(traveledWaypoints, {
+          color: "#FFD65A",
+          weight: 2.6,
+          opacity: 0.95,
+          lineCap: "round",
+          lineJoin: "round",
+          smoothFactor: 1,
+        }).addTo(group);
+      }
+
+      for (const cp of route.checkpoints) {
+        const isReached = kmVal >= cp.km;
+        const marker = L.circleMarker([cp.lat, cp.lon], {
+          radius: isReached ? 6.5 : 5,
+          color: "#FFFFFF",
+          weight: 2,
+          fillColor: isReached ? "#E2A528" : "#004B87",
+          fillOpacity: 1,
+        }).addTo(group);
+
+        marker.bindPopup(
+          `<div style="min-width:170px">
+            <div style="font-weight:700;color:#004B87;font-size:13px">${cp.name}</div>
+            <div style="color:#008CD2;font-size:11px;font-weight:600;margin-top:2px">${cp.region} · ${cp.km} km · ${cp.elevationM.toLocaleString("de-DE")} m</div>
+            <div style="color:#475569;font-size:11.5px;margin-top:4px">${cp.note}</div>
+          </div>`
+        );
+      }
+
+      const wayfinderIcon = L.divIcon({
+        className: "",
+        html: `<div class="stigl-wayfinder">
+          <div class="stigl-wayfinder-ring"></div>
+          <div class="stigl-wayfinder-core"><div class="stigl-wayfinder-diamond"></div></div>
+        </div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+      });
+
+      L.marker([lat, lon], { icon: wayfinderIcon, zIndexOffset: 1000 }).addTo(
+        group
+      );
+    };
+
+    if (reduced || Math.abs(endKm - startKm) < 1) {
+      renderedKmRef.current = endKm;
+      drawProgressAt(endKm);
+      return;
     }
-  }, [route, currentKm, reached.name, focusMode]);
+
+    const duration = 760;
+    const t0 = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / duration);
+      // Cubic-out physical deceleration along the mountain road
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = startKm + (endKm - startKm) * eased;
+      renderedKmRef.current = val;
+      drawProgressAt(val);
+      if (p < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        renderedKmRef.current = endKm;
+        if (focusMode === "position" && endKm > 0) {
+          const { lat, lon } = interpolateRoutePosition(route, endKm);
+          map.flyTo([lat, lon], 10, { duration: 0.65 });
+        }
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [route, currentKm, focusMode]);
 
   const handleFocus = (mode: "all" | "oberland" | "position") => {
     setFocusMode(mode);
@@ -393,6 +423,11 @@ export default function BavariaRouteMap({
   };
 
   const activeCfg = TILE_CONFIG[tileStyle];
+  const styleLabels: Record<TileStyle, string> = {
+    atlas: ui.mapAtlas,
+    topo: ui.mapTopo,
+    wander: ui.mapWander,
+  };
 
   return (
     <div className="rounded-2xl border border-[#004B87]/18 bg-white overflow-hidden shadow-xs">
@@ -407,7 +442,7 @@ export default function BavariaRouteMap({
               {route.name}
             </div>
             <div className="text-[11px] text-[#475569] truncate">
-              Erreicht:{" "}
+              {ui.mapReached}{" "}
               <strong className="text-[#0F2438]">{reached.name}</strong> (
               {currentKm} / {route.maxKm} km)
             </div>
@@ -426,7 +461,7 @@ export default function BavariaRouteMap({
                   : "text-[#0F2438] hover:bg-[#EFF6FC]"
               }`}
             >
-              Südbayern
+              {ui.mapSouthBavaria}
             </button>
             <button
               type="button"
@@ -437,7 +472,7 @@ export default function BavariaRouteMap({
                   : "text-[#0F2438] hover:bg-[#EFF6FC]"
               }`}
             >
-              Oberland
+              {ui.mapOberland}
             </button>
             <button
               type="button"
@@ -447,18 +482,14 @@ export default function BavariaRouteMap({
                   ? "bg-[#004B87] text-white"
                   : "text-[#0F2438] hover:bg-[#EFF6FC]"
               }`}
-              title="Auf aktuelle Position zoomen"
             >
               <Compass className="h-3 w-3" />
-              Position
+              {ui.mapPosition}
             </button>
           </div>
 
           {/* 3-Way Illustrated Map Style Switcher */}
-          <div
-            className="inline-flex items-center rounded-lg border border-[#004B87]/15 bg-white p-0.5 text-[11px] font-medium"
-            title="Kartenstil wechseln"
-          >
+          <div className="inline-flex items-center rounded-lg border border-[#004B87]/15 bg-white p-0.5 text-[11px] font-medium">
             <Layers className="h-3 w-3 text-[#008CD2] ml-1.5 mr-1 hidden sm:block" />
             {(["atlas", "topo", "wander"] as const).map((key) => (
               <button
@@ -471,7 +502,7 @@ export default function BavariaRouteMap({
                     : "text-[#0F2438] hover:bg-[#EFF6FC]"
                 }`}
               >
-                {TILE_CONFIG[key].label}
+                {styleLabels[key]}
               </button>
             ))}
           </div>
@@ -492,7 +523,7 @@ export default function BavariaRouteMap({
         </div>
       </div>
 
-      {/* Real Illustrated Leaflet Map Container with subtle warm storybook edge vignette */}
+      {/* Real Illustrated Leaflet Map Container */}
       <div
         className={`relative w-full transition-all duration-200 ${activeCfg.filterClass} ${
           expanded ? "h-[390px] sm:h-[460px]" : "h-[240px] sm:h-[280px]"
