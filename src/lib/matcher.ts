@@ -11,11 +11,7 @@ const COMMON_PREFIXES = [
   "an ",
   "my ",
   "u bahnhof ",
-  "u bahn ",
-  "ubahn ",
   "s bahnhof ",
-  "s bahn ",
-  "sbahn ",
   "bahnhof ",
   "bhf ",
   "haltestelle ",
@@ -109,16 +105,27 @@ function expandEnglishGeographicPatterns(norm: string): string[] {
   return out;
 }
 
-function buildForms(raw: string, stripPrefixes: boolean): string[] {
+function buildStrictForms(raw: string): string[] {
   const normG = normalizeGerman(raw);
   const normP = normalizePlain(raw);
   const set = new Set<string>();
 
-  const addWithVariants = (s: string) => {
-    if (!s) return;
+  for (const s of [normG, normP]) {
+    if (!s) continue;
     set.add(s);
     const expanded = expandGermanAbbreviations(s);
     if (expanded) set.add(expanded);
+  }
+  return [...set];
+}
+
+function buildForms(raw: string, stripPrefixes: boolean): string[] {
+  const normG = normalizeGerman(raw);
+  const normP = normalizePlain(raw);
+  const set = new Set<string>(buildStrictForms(raw));
+
+  const addWithVariants = (s: string) => {
+    if (!s) return;
     for (const geo of expandEnglishGeographicPatterns(s)) {
       if (geo) set.add(geo);
     }
@@ -257,6 +264,36 @@ export function matchAnswer(
   const normG = normalizeGerman(input);
   if (!normG) return null;
 
+  const strictInputForms = buildStrictForms(input);
+  const strictInputSet = new Set<string>(strictInputForms);
+  for (const f of strictInputForms) {
+    const compact = f.replace(/\s+/g, "");
+    if (compact.length >= 5) strictInputSet.add(compact);
+  }
+
+  // Pass 1A: Strict exact match (no prefix-stripping or pattern rewrites)
+  for (const entry of answers) {
+    const candidates = getAllCandidates(entry);
+    for (const cand of candidates) {
+      const candStrict = buildStrictForms(cand);
+      const candStrictSet = new Set<string>(candStrict);
+      for (const cf of candStrict) {
+        const compact = cf.replace(/\s+/g, "");
+        if (compact.length >= 5) candStrictSet.add(compact);
+      }
+      for (const iv of strictInputSet) {
+        if (candStrictSet.has(iv)) {
+          return {
+            entry,
+            distanceKm: getTierDistance(entry.tier),
+            exact: true,
+            editDistance: 0,
+          };
+        }
+      }
+    }
+  }
+
   const inputForms = buildForms(input, stripPrefixes);
   const inputExactSet = new Set<string>(inputForms);
   // Also allow space-collapsed exact matching for German compounds (length >= 5)
@@ -265,7 +302,7 @@ export function matchAnswer(
     if (compact.length >= 5) inputExactSet.add(compact);
   }
 
-  // Pass 1: exact normalized match
+  // Pass 1B: Prefix-stripped & English-geographic-pattern exact match
   for (const entry of answers) {
     const candidates = getAllCandidates(entry);
     for (const cand of candidates) {

@@ -713,7 +713,7 @@ export const WEEK2_PUZZLES: DailyPuzzle[] = [
           { label: "Benediktweg", tier: 6 },
           { label: "Mangfall-Radweg", tier: 6 },
           { label: "Alz-Radweg", tier: 6 },
-          { label: "Meditationweg Ammergauer Alpen", aliases: ["Meditationsweg"], tier: 6 },
+          { label: "Meditationsweg Ammergauer Alpen", aliases: ["Meditationsweg"], tier: 6 },
         ],
       },
       {

@@ -92,7 +92,7 @@ export const WEEK3_PUZZLES: DailyPuzzle[] = [
       {
         id: "d15-q3",
         category: "Pausenhof & Kindheit",
-        prompt: "Was gehört klassisch in den Grundschul-Ranzt oder ins bayerische Klassenzimmer?",
+        prompt: "Was gehört klassisch in den Grundschul-Ranzen oder ins bayerische Klassenzimmer?",
         promptEn: "A classic item from a Bavarian primary school backpack or classroom",
         funFact: "Der Übergang vom Bleistift zum „Füller-Führerschein“ in der 2. Klasse war für Generationen bayerischer Schulkinder ein echtes Großereignis.",
         funFactEn: "Earning your fountain-pen license (“Füller-Führerschein”) in second grade was a rite of passage for generations of Bavarian kids.",
@@ -973,7 +973,7 @@ export const WEEK3_PUZZLES: DailyPuzzle[] = [
           { label: "Skilehrer", aliases: ["Skischule", "Ski instructor"], tier: 1 },
           { label: "Pistenraupe", aliases: ["Pistenbully"], tier: 1 },
           { label: "Schlepplift", aliases: ["Tellerlift", "Ankerlift"], tier: 2 },
-          { label: "Aprés-Ski", aliases: ["Hütte", "Schirmbar"], tier: 2 },
+          { label: "Après-Ski", aliases: ["Apres-Ski", "Apres Ski", "Hütte", "Schirmbar"], tier: 2 },
           { label: "Snowboarder", aliases: ["Skifahrer"], tier: 2 },
           { label: "Schneekanone", aliases: ["Kunstschnee"], tier: 2 },
           { label: "Helm", aliases: ["Skibrille", "Skistöcke"], tier: 2 },

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DAILY_PUZZLES, createRandomMixPuzzle } from "./puzzles.ts";
 import { BAVARIA_ROUTES } from "./routes.ts";
+import { BILINGUAL_ANSWER_ALIASES } from "./bilingual-aliases.ts";
 import { matchAnswer, normalizeGerman } from "../lib/matcher.ts";
 
 test("21 daily puzzles each have 7 stages, valid routes, all 6 tiers, and EN translations", () => {
@@ -100,4 +101,45 @@ test("English prompts keep Bavarian place names in German & accept English answe
   assert.ok(matchAnswer("Accordion", byId.get("d9-q5")!.answers));
   assert.ok(matchAnswer("Black Forest Cake", byId.get("d21-q3")!.answers));
   assert.ok(matchAnswer("Cinderella", byId.get("d19-q2")!.answers));
+});
+
+test("exhaustive QA: every single answer label and alias across all 147 questions resolves cleanly with zero collisions", () => {
+  const issues: string[] = [];
+
+  for (const p of DAILY_PUZZLES) {
+    for (const q of p.questions) {
+      const seenKeys = new Map<string, string>();
+
+      for (const a of q.answers) {
+        const m = matchAnswer(a.label, q.answers);
+        if (!m || m.entry.label !== a.label) {
+          issues.push(`${q.id}: label "${a.label}" resolved to "${m?.entry.label ?? "NULL"}"`);
+        }
+
+        const lk = normalizeGerman(a.label);
+        if (seenKeys.has(lk) && seenKeys.get(lk) !== a.label) {
+          issues.push(`${q.id}: label "${a.label}" collides with "${seenKeys.get(lk)}"`);
+        }
+        seenKeys.set(lk, a.label);
+
+        const allAliases = [
+          ...(a.aliases ?? []),
+          ...(BILINGUAL_ANSWER_ALIASES[lk] ?? []),
+        ];
+        for (const al of allAliases) {
+          const ma = matchAnswer(al, q.answers);
+          if (!ma || ma.entry.label !== a.label) {
+            issues.push(`${q.id}: alias "${al}" (for "${a.label}") resolved to "${ma?.entry.label ?? "NULL"}"`);
+          }
+          const nk = normalizeGerman(al);
+          if (seenKeys.has(nk) && seenKeys.get(nk) !== a.label) {
+            issues.push(`${q.id}: duplicate alias "${al}" on "${seenKeys.get(nk)}" and "${a.label}"`);
+          }
+          seenKeys.set(nk, a.label);
+        }
+      }
+    }
+  }
+
+  assert.deepEqual(issues, [], `Found ${issues.length} QA collisions:\n${issues.join("\n")}`);
 });
