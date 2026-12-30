@@ -78,6 +78,9 @@ import ArchiveModal from "@/components/ArchiveModal";
 import ConfettiCanvas from "@/components/ConfettiCanvas";
 import StiglLogo from "@/components/StiglLogo";
 import MountainProgressBar from "@/components/MountainProgressBar";
+import BavarianHeimatCard, {
+  CowbellTimer,
+} from "@/components/BavarianHeimatCard";
 
 const BavariaRouteMap = dynamic(() => import("@/components/BavariaRouteMap"), {
   ssr: false,
@@ -138,6 +141,7 @@ export default function StiglGame() {
   const [displayKm, setDisplayKm] = useState(0);
   const [floatingScore, setFloatingScore] = useState<FloatingScore | null>(null);
   const [bouncedTier, setBouncedTier] = useState<number | null>(null);
+  const [cowBounced, setCowBounced] = useState(false);
   const [toastBanner, setToastBanner] = useState<string | null>(null);
 
   // UI modals & feedback
@@ -647,9 +651,6 @@ export default function StiglGame() {
     }
   };
 
-  const timerRadius = 21;
-  const timerCircumference = 2 * Math.PI * timerRadius;
-  const timerDashOffset = timerCircumference * (1 - timeLeft / STAGE_SECONDS);
   const isUrgent = !gemuetlichMode && timeLeft <= 5;
 
   const rarestSamples = useMemo(() => {
@@ -677,8 +678,27 @@ export default function StiglGame() {
       )
     : ui.summitReached;
 
+  const handleCowMascotClick = () => {
+    setCowBounced(false);
+    window.requestAnimationFrame(() => setCowBounced(true));
+    playMatchSound(5, soundMuted);
+  };
+
   return (
-    <div className="min-h-screen flex flex-col rauten-surface">
+    <div className="min-h-screen flex flex-col rauten-surface relative overflow-x-clip">
+      {/* Subtle Full-Bleed Heinrich Berann Alpine Horizon Backdrop (Concepts #01 / #11 / #20) */}
+      <div
+        className="pointer-events-none fixed inset-x-0 top-14 h-[420px] z-0 overflow-hidden opacity-24"
+        aria-hidden="true"
+      >
+        <img
+          src={assetPath("/art/hero-berann-panorama.jpg")}
+          alt=""
+          className="w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#F5F0E6]/65 to-[#F5F0E6]" />
+      </div>
+
       {/* Physics Confetti Overlay */}
       <ConfettiCanvas burstKey={confettiKey} intensity={confettiIntensity} />
 
@@ -703,7 +723,7 @@ export default function StiglGame() {
             <StiglLogo size={38} />
             <div className="text-left min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-serif-display font-bold text-xl tracking-tight text-[#153B5E] leading-none">
+                <span className="font-bavaria-crest text-2xl tracking-wide text-[#153B5E] leading-none">
                   Stigl
                 </span>
                 <span className="font-mono-num text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-[#F2EBD9] text-[#9A562E] border border-[#D8CCB6]">
@@ -807,15 +827,28 @@ export default function StiglGame() {
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-5 sm:py-7 space-y-5">
+      <main className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-4 py-5 sm:py-7 space-y-5">
         {/* ============================================================
             LANDING / DAILY BRIEFING
            ============================================================ */}
         {phase === "landing" && (
           <div className="space-y-5 animate-card-enter">
-            {/* Heinrich Berann Alpine Panorama Hero Card */}
-            <section className="rounded-2xl overflow-hidden border-2 border-[#C8B99D] bg-[#FFFDF8] shadow-md">
-              <div className="relative aspect-[16/8.6] sm:aspect-[16/7.6] w-full overflow-hidden bg-[#153B5E]">
+            {/* Heinrich Berann Alpine Panorama Hero Card with Blooming Bavarian Geraniums & Peeking Cow */}
+            <div className="relative">
+              {/* Desktop Maibaum standing beside Landing Hero too! */}
+              <div
+                className="hidden lg:block pointer-events-none absolute -left-[92px] top-6 z-20 w-[104px]"
+                aria-hidden="true"
+              >
+                <img
+                  src={assetPath("/art/ui/maibaum.webp")}
+                  alt=""
+                  className="w-full h-auto max-h-[370px] object-contain drop-shadow-md animate-maibaum"
+                />
+              </div>
+
+            <section className="rounded-2xl overflow-visible border-2 border-[#C8B99D] bg-[#FFFDF8] shadow-md relative">
+              <div className="relative aspect-[16/8.6] sm:aspect-[16/7.6] w-full overflow-hidden rounded-t-[14px] bg-[#153B5E]">
                 <img
                   src={assetPath("/art/hero-berann-panorama.jpg")}
                   alt={
@@ -863,7 +896,7 @@ export default function StiglGame() {
                   )}
                 </div>
 
-                <div className="absolute bottom-4 left-4 right-4 text-[#FFFDF8] space-y-1">
+                <div className="absolute bottom-5 left-4 right-36 sm:right-52 text-[#FFFDF8] space-y-1">
                   <h1 className="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight drop-shadow-xs">
                     {puzzleTitle}
                   </h1>
@@ -871,7 +904,32 @@ export default function StiglGame() {
                     {ui.heroDesc}
                   </p>
                 </div>
+
+                {/* Lush Bavarian Geraniums, Edelweiss & Gentian Flower Swag on right balcony corner */}
+                <img
+                  src={assetPath("/art/ui/flowers-cluster.webp")}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute -bottom-3 right-2 sm:right-4 w-32 sm:w-44 h-auto drop-shadow-md z-20"
+                />
               </div>
+
+              {/* Peeking Simmental Cow mascot greeting players on the Hero card edge */}
+              <button
+                type="button"
+                onClick={handleCowMascotClick}
+                className={`hidden sm:block absolute -right-7 top-[44%] z-30 w-22 h-22 cursor-pointer transition-transform hover:scale-110 hover:-rotate-3 focus:outline-none ${
+                  cowBounced ? "animate-badge-reveal" : ""
+                }`}
+                title="Servus! Muh! 🐄"
+                aria-label="Bavarian cow mascot"
+              >
+                <img
+                  src={assetPath("/art/ui/peeking-cow.webp")}
+                  alt=""
+                  className="w-full h-full object-contain drop-shadow-md scale-x-[-1]"
+                />
+              </button>
 
               {/* Action Controls & Mode Switcher */}
               <div className="p-4 sm:p-5 space-y-4">
@@ -1002,8 +1060,9 @@ export default function StiglGame() {
                 </div>
               </div>
             </section>
+            </div>
 
-            {/* Preview of Today's Cartoony Illustrated Map with 18 Animated POIs */}
+            {/* Preview of Today's Berann Panorama Map */}
             <BavariaRouteMap
               route={route}
               currentKm={savedRun ? savedRun.totalKm : 0}
@@ -1048,195 +1107,165 @@ export default function StiglGame() {
                 locale={locale}
               />
 
-              {/* Question Card OR Stage Wildlife Reveal Card */}
+              {/* Question Card OR Stage Wildlife Reveal Card — Bavarian Heimat Edition */}
               {phase === "playing" ? (
-                <section
-                  key={currentQuestion.id}
-                  className={`rounded-2xl bg-[#FFFDF8] border-2 p-5 sm:p-6 shadow-sm space-y-4 animate-card-enter transition-colors ${
-                    boostArmed
-                      ? "border-[#D4962A] ring-4 ring-[#FFD86B]/30"
-                      : "border-[#D8CCB6]"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-1.5">
-                      <div className="inline-flex items-center gap-2 flex-wrap">
-                        <span className="px-2.5 py-1 rounded-full bg-[#F2EBD9] text-[#153B5E] border border-[#D8CCB6] text-xs font-semibold">
-                          {ui.stageOf(stageIndex + 1, 7)}
-                        </span>
-                        <span className="text-xs font-semibold text-[#2C6B43]">
-                          {getCategoryLabel(currentQuestion.category, locale)}
-                        </span>
-                        {boostArmed && (
-                          <span className="px-2 py-0.5 rounded-full bg-[#FFF8E6] border border-[#D4962A]/50 text-[#7C500A] text-[11px] font-bold animate-badge-reveal">
-                            ⚡{" "}
-                            {locale === "en"
-                              ? "+50% Boost Armed (Tier 4+)"
-                              : "+50% Gipfel-Boost aktiv (ab Mankei)"}
-                          </span>
-                        )}
-                      </div>
-                      <h2 className="font-serif-display text-xl sm:text-2xl font-bold text-[#162C42] leading-snug">
-                        {locale === "en"
-                          ? currentQuestion.promptEn ?? currentQuestion.prompt
-                          : currentQuestion.prompt}
-                      </h2>
-                    </div>
-
-                    {/* Circular 25s Timer OR Gemütlich Pill */}
-                    {gemuetlichMode ? (
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ECF8F1] text-[#1B5E3A] text-xs font-semibold shrink-0">
-                        <Leaf className="h-3.5 w-3.5" />
-                        {ui.relaxedPill}
-                      </div>
-                    ) : (
-                      <div
-                        className={`relative h-14 w-14 shrink-0 flex items-center justify-center ${
-                          isUrgent ? "animate-urgent" : ""
-                        }`}
-                      >
-                        <svg
-                          viewBox="0 0 52 52"
-                          className="h-14 w-14 -rotate-90"
-                        >
-                          <circle
-                            cx="26"
-                            cy="26"
-                            r={timerRadius}
-                            fill="none"
-                            stroke="#EFF6FC"
-                            strokeWidth="4.5"
-                          />
-                          <circle
-                            cx="26"
-                            cy="26"
-                            r={timerRadius}
-                            fill="none"
-                            stroke={isUrgent ? "#D94B5A" : "#008CD2"}
-                            strokeWidth="4.5"
-                            strokeLinecap="round"
-                            strokeDasharray={timerCircumference}
-                            strokeDashoffset={timerDashOffset}
-                            className="transition-all duration-700 ease-linear"
-                          />
-                        </svg>
-                        <span
-                          className={`absolute font-mono-num text-base font-bold ${
-                            isUrgent ? "text-[#D94B5A]" : "text-[#004B87]"
-                          }`}
-                        >
-                          {timeLeft}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Compass Hint Callout */}
-                  {activeHintText && (
-                    <div className="rounded-xl bg-[#FFF8E6] border border-[#E2A528]/35 px-3.5 py-2 text-xs font-medium text-[#8C5B0A] flex items-center gap-2 animate-card-enter">
-                      <Compass className="h-4 w-4 text-[#E2A528] shrink-0" />
-                      <span>{activeHintText}</span>
-                    </div>
-                  )}
-
-                  {/* Free-Text Answer Form */}
-                  <form
-                    key={shakeKey}
-                    onSubmit={handleSubmitGuess}
-                    className={`space-y-3 ${shakeKey > 0 ? "animate-shake" : ""}`}
+                <div key={currentQuestion.id} className="animate-card-enter pb-3">
+                  <BavarianHeimatCard
+                    boostArmed={boostArmed}
+                    showMaibaum={true}
+                    showCow={true}
+                    showFlowers={true}
+                    showMeadow={true}
+                    onCowClick={handleCowMascotClick}
+                    cowBounced={cowBounced}
                   >
-                    <div className="flex gap-2">
-                      <input
-                        ref={inputRef}
-                        type="text"
-                        value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
-                        placeholder={ui.inputPlaceholder}
-                        autoComplete="off"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        className="flex-1 min-w-0 rounded-xl border-2 border-[#C8B99D] bg-[#F7F3E9] px-4 py-3 text-base text-[#162C42] placeholder:text-[#8E877A] focus:bg-[#FFFDF8] focus:border-[#2C6B43] focus:outline-none transition-colors"
-                      />
-                      <button
-                        type="submit"
-                        className="px-5 py-3 rounded-xl bg-[#153B5E] hover:bg-[#1E507D] text-white font-semibold text-sm inline-flex items-center gap-1.5 btn-tactile cursor-pointer shrink-0"
-                      >
-                        <Send className="h-4 w-4" />
-                        <span className="hidden sm:inline">{ui.submit}</span>
-                      </button>
-                    </div>
+                    <div className="space-y-4">
+                      {/* Header Row: Village Crest + Stage Pill + Swinging Brass Cowbell Timer */}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="space-y-2 flex-1 min-w-0">
+                          <div className="inline-flex items-center gap-2 flex-wrap">
+                            <span className="px-2.5 py-1 rounded-full bg-[#153B5E] text-[#FFFDF8] text-xs font-bold shadow-xs">
+                              {ui.stageOf(stageIndex + 1, 7)}
+                            </span>
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#F2EBD9] border border-[#C8B99D] text-xs font-semibold text-[#2C6B43]">
+                              {getCategoryLabel(currentQuestion.category, locale)}
+                            </span>
+                            {boostArmed && (
+                              <span className="px-2 py-0.5 rounded-full bg-[#FFF8E6] border border-[#D4962A]/60 text-[#7C500A] text-[11px] font-bold animate-badge-reveal">
+                                ⚡{" "}
+                                {locale === "en"
+                                  ? "+50% Boost Armed (Tier 4+)"
+                                  : "+50% Gipfel-Boost aktiv (ab Mankei)"}
+                              </span>
+                            )}
+                          </div>
+                          <h2 className="font-serif-display text-xl sm:text-2xl font-bold text-[#162C42] leading-snug pr-2">
+                            {locale === "en"
+                              ? currentQuestion.promptEn ?? currentQuestion.prompt
+                              : currentQuestion.prompt}
+                          </h2>
+                        </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 min-h-[28px]">
-                      {wrongMessage ? (
-                        <span className="text-xs font-medium text-[#D94B5A]">
-                          {wrongMessage}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-[#64748B]">
-                          {ui.freeRetryHint}
-                        </span>
+                        {/* Hanging Swinging Brass Cowbell Timer (Concept #20 & #03) */}
+                        <CowbellTimer
+                          timeLeft={timeLeft}
+                          isUrgent={isUrgent}
+                          relaxed={gemuetlichMode}
+                          relaxedLabel={ui.relaxedPill}
+                        />
+                      </div>
+
+                      {/* Compass Hint Callout */}
+                      {activeHintText && (
+                        <div className="rounded-xl bg-[#FFF8E6] border border-[#D4962A]/45 px-3.5 py-2 text-xs font-medium text-[#7C500A] flex items-center gap-2 animate-card-enter">
+                          <Compass className="h-4 w-4 text-[#D4962A] shrink-0" />
+                          <span>{activeHintText}</span>
+                        </div>
                       )}
 
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        {/* Gipfel-Boost Powerup (1x per tour) */}
-                        <button
-                          type="button"
-                          onClick={handleToggleBoost}
-                          disabled={boostsLeft <= 0}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                            boostArmed
-                              ? "bg-[#E2A528] text-white shadow-xs cursor-pointer"
-                              : boostsLeft > 0
-                                ? "bg-[#FFF8E6] text-[#8C5B0A] border border-[#E2A528]/40 hover:bg-[#FDEFC6] cursor-pointer"
-                                : "bg-[#F1F5F9] text-[#CBD5E1] cursor-not-allowed"
-                          }`}
-                          title={
-                            locale === "en"
-                              ? "Risk/Reward: +50% km if you hit Alpine Marmot, Chamois or Golden Eagle!"
-                              : "Risiko-Bonus: +50 % km bei Mankei, Gams oder Steinadler!"
-                          }
-                        >
-                          <Zap className="h-3.5 w-3.5" />
-                          {locale === "en"
-                            ? `Boost (${boostsLeft})`
-                            : `Gipfel-Boost (${boostsLeft})`}
-                        </button>
+                      {/* Lederhosen Stitched Suede Input Bar + Carved Hirschhorn Submit Button (Concept #06 & #20) */}
+                      <form
+                        key={shakeKey}
+                        onSubmit={handleSubmitGuess}
+                        className={`space-y-3 ${shakeKey > 0 ? "animate-shake" : ""}`}
+                      >
+                        <div className="lederhosen-frame rounded-2xl p-2 flex items-center gap-2">
+                          <input
+                            ref={inputRef}
+                            type="text"
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                            placeholder={ui.inputPlaceholder}
+                            autoComplete="off"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            className="relative z-10 flex-1 min-w-0 rounded-xl border border-[#C8B99D] bg-[#FFFDF8] px-4 py-2.5 text-base text-[#162C42] placeholder:text-[#8E877A] focus:bg-white focus:border-[#D4962A] focus:outline-none transition-colors shadow-inner"
+                          />
+                          <button
+                            type="submit"
+                            className="relative z-10 hirschhorn-btn px-4 sm:px-5 py-2.5 rounded-xl font-serif-display font-bold text-sm sm:text-base inline-flex items-center gap-1.5 btn-tactile cursor-pointer shrink-0"
+                          >
+                            <Send className="h-4 w-4 text-[#5E3416]" />
+                            <span>{ui.submit}</span>
+                          </button>
+                        </div>
 
-                        {/* Compass Hint Lifeline (1x per tour) */}
-                        <button
-                          type="button"
-                          onClick={handleUseHint}
-                          disabled={hintsLeft <= 0 || Boolean(activeHintText)}
-                          className={`inline-flex items-center gap-1 text-xs font-semibold transition-colors ${
-                            hintsLeft > 0 && !activeHintText
-                              ? "text-[#004B87] hover:text-[#008CD2] cursor-pointer"
-                              : "text-[#CBD5E1] cursor-not-allowed"
-                          }`}
-                        >
-                          <Compass className="h-3.5 w-3.5" />
-                          {ui.hintBtn(hintsLeft)}
-                        </button>
+                        <div className="flex flex-wrap items-center justify-between gap-2 min-h-[28px]">
+                          {wrongMessage ? (
+                            <span className="text-xs font-semibold text-[#B83B3B] bg-[#FDF0EE] px-2.5 py-0.5 rounded-full border border-[#B83B3B]/20">
+                              {wrongMessage}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-[#5D6B78]">
+                              {ui.freeRetryHint}
+                            </span>
+                          )}
 
-                        <button
-                          type="button"
-                          onClick={handleSkipStage}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] hover:text-[#004B87] cursor-pointer"
-                        >
-                          <SkipForward className="h-3.5 w-3.5" />
-                          {ui.skip}
-                        </button>
-                      </div>
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            {/* Gipfel-Boost Powerup (1x per tour) */}
+                            <button
+                              type="button"
+                              onClick={handleToggleBoost}
+                              disabled={boostsLeft <= 0}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                                boostArmed
+                                  ? "bg-[#D4962A] text-white shadow-xs cursor-pointer"
+                                  : boostsLeft > 0
+                                    ? "bg-[#FFF8E6] text-[#7C500A] border border-[#D4962A]/45 hover:bg-[#FDEFC6] cursor-pointer"
+                                    : "bg-[#EFEAE0] text-[#B8B0A0] cursor-not-allowed"
+                              }`}
+                              title={
+                                locale === "en"
+                                  ? "Risk/Reward: +50% km if you hit Alpine Marmot, Chamois or Golden Eagle!"
+                                  : "Risiko-Bonus: +50 % km bei Mankei, Gams oder Steinadler!"
+                              }
+                            >
+                              <Zap className="h-3.5 w-3.5" />
+                              {locale === "en"
+                                ? `Boost (${boostsLeft})`
+                                : `Gipfel-Boost (${boostsLeft})`}
+                            </button>
+
+                            {/* Compass Hint Lifeline (1x per tour) */}
+                            <button
+                              type="button"
+                              onClick={handleUseHint}
+                              disabled={hintsLeft <= 0 || Boolean(activeHintText)}
+                              className={`inline-flex items-center gap-1 text-xs font-semibold transition-colors ${
+                                hintsLeft > 0 && !activeHintText
+                                  ? "text-[#153B5E] hover:text-[#2C6B43] cursor-pointer"
+                                  : "text-[#B8B0A0] cursor-not-allowed"
+                              }`}
+                            >
+                              <Compass className="h-3.5 w-3.5" />
+                              {ui.hintBtn(hintsLeft)}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={handleSkipStage}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#6C665A] hover:text-[#153B5E] cursor-pointer"
+                            >
+                              <SkipForward className="h-3.5 w-3.5" />
+                              {ui.skip}
+                            </button>
+                          </div>
+                        </div>
+                      </form>
                     </div>
-                  </form>
-                </section>
+                  </BavarianHeimatCard>
+                </div>
               ) : (
                 lastResult && (
-                  <section
-                    className="rounded-2xl border-2 p-5 sm:p-6 shadow-sm space-y-4 bg-[#FFFDF8] animate-card-enter overflow-hidden relative"
-                    style={{
-                      borderColor: `${TIER_META[lastResult.tier].accentHex}85`,
-                    }}
+                  <div className="animate-card-enter pb-3">
+                  <BavarianHeimatCard
+                    showMaibaum={true}
+                    showCow={false}
+                    showFlowers={true}
+                    showMeadow={true}
+                    accentBorderColor={`${TIER_META[lastResult.tier].accentHex}90`}
                   >
+                    <div className="space-y-4">
                     <div className="flex flex-col sm:flex-row items-center gap-4">
                       {/* Animated Illustrated Wildlife Badge + Rotating Golden Sunburst for Rare Tiers! */}
                       <div
@@ -1354,7 +1383,7 @@ export default function StiglGame() {
                       <button
                         type="button"
                         onClick={handleAdvanceStage}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#153B5E] hover:bg-[#1E507D] text-white font-semibold text-sm btn-tactile cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#2C6B43] hover:bg-[#235736] text-white font-semibold text-sm btn-tactile cursor-pointer shadow-xs"
                       >
                         {stageIndex + 1 < puzzle.questions.length
                           ? ui.nextStage(stageIndex + 2)
@@ -1362,7 +1391,9 @@ export default function StiglGame() {
                         <ArrowRight className="h-4 w-4" />
                       </button>
                     </div>
-                  </section>
+                    </div>
+                  </BavarianHeimatCard>
+                  </div>
                 )
               )}
 

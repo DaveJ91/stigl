@@ -27,8 +27,71 @@ h1, h2, .font-serif-display {
   font-family: "Fraunces", "DM Sans", Georgia, serif;
 }
 
+.font-bavaria-crest {
+  font-family: "UnifrakturMaguntia", "Fraunces", Georgia, serif;
+}
+
 h3, .font-display {
   font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Lederhosen stitched tan leather input frame (Concept #06 / #20) */
+.lederhosen-frame {
+  background: linear-gradient(180deg, #a66838 0%, #864d24 100%);
+  border: 2px solid #5e3416;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 198, 0.35),
+    0 3px 10px rgba(45, 24, 10, 0.22);
+  position: relative;
+}
+.lederhosen-frame::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 11px;
+  border: 1.5px dashed rgba(246, 224, 186, 0.65);
+  pointer-events: none;
+}
+
+/* Carved natural staghorn (Hirschhorn) Submit button (Concept #06 / #20) */
+.hirschhorn-btn {
+  background: linear-gradient(180deg, #fbf4e4 0%, #e7d3ae 55%, #cbb082 100%);
+  border: 2px solid #5e3416;
+  color: #162c42;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.8),
+    inset 0 -3px 5px rgba(94, 52, 22, 0.35),
+    0 2px 5px rgba(22, 44, 66, 0.25);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+.hirschhorn-btn:hover {
+  background: linear-gradient(180deg, #fffaf0 0%, #f0dfc0 55%, #d6bc8f 100%);
+}
+
+@keyframes cowbellSwing {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes cowbellUrgent {
+  0%, 100% { transform: rotate(-11deg); }
+  50% { transform: rotate(11deg); }
+}
+@keyframes maibaumSway {
+  0%, 100% { transform: rotate(-0.8deg); }
+  50% { transform: rotate(0.8deg); }
+}
+
+.animate-cowbell {
+  transform-origin: 50% 8%;
+  animation: cowbellSwing 3.4s ease-in-out infinite;
+}
+.animate-cowbell-urgent {
+  transform-origin: 50% 8%;
+  animation: cowbellUrgent 0.42s ease-in-out infinite;
+}
+.animate-maibaum {
+  transform-origin: 50% 100%;
+  animation: maibaumSway 5.5s ease-in-out infinite;
 }
 
 .font-mono-num {
@@ -278,7 +341,10 @@ h3, .font-display {
   .poi-sparkle,
   .map-cloud-a,
   .map-cloud-b,
-  .map-eagle {
+  .map-eagle,
+  .animate-cowbell,
+  .animate-cowbell-urgent,
+  .animate-maibaum {
     animation: none !important;
   }
   .btn-tactile:hover,
