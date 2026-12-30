@@ -81,19 +81,20 @@ h3, .font-display {
     inset 0 -2px 4px rgba(7, 20, 34, 0.45),
     0 2px 8px rgba(14, 42, 69, 0.28);
   transition:
-    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 0.2s ease,
-    filter 0.2s ease;
+    background-color 0.2s ease;
+  will-change: transform;
 }
 .lueftl-submit-btn:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
+  background: linear-gradient(180deg, #245d90 0%, #194770 52%, #123456 100%);
+  transform: translate3d(0, -1px, 0);
   box-shadow:
     inset 0 1px 2px rgba(255, 245, 214, 0.45),
     0 4px 14px rgba(21, 59, 94, 0.34);
 }
 .lueftl-submit-btn:active {
-  transform: translateY(1px) scale(0.975);
+  transform: translate3d(0, 1px, 0) scale(0.975);
 }
 
 @keyframes cowbellSwing {
@@ -102,43 +103,47 @@ h3, .font-display {
 }
 @keyframes cowbellRing {
   0% { transform: rotate(0deg) scale(1); }
-  15% { transform: rotate(-16deg) scale(1.08); }
-  35% { transform: rotate(15deg) scale(1.06); }
-  55% { transform: rotate(-10deg) scale(1.03); }
-  75% { transform: rotate(7deg) scale(1.01); }
+  16% { transform: rotate(-15deg) scale(1.07); }
+  36% { transform: rotate(14deg) scale(1.05); }
+  56% { transform: rotate(-9deg) scale(1.02); }
+  76% { transform: rotate(6deg) scale(1.01); }
   100% { transform: rotate(0deg) scale(1); }
 }
 @keyframes cowbellUrgent {
-  0%, 100% { transform: rotate(-11deg); }
-  50% { transform: rotate(11deg); }
-}
-@keyframes maibaumSway {
-  0%, 100% { transform: rotate(-0.8deg); }
-  50% { transform: rotate(0.8deg); }
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
 }
 @keyframes sceneBloom {
-  0% { opacity: 0; transform: translateY(8px) scale(0.985); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.988); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes stageSwap {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .animate-cowbell {
   transform-origin: 50% 8%;
   animation: cowbellSwing 3.4s ease-in-out infinite;
+  will-change: transform;
 }
 .animate-cowbell-ring {
   transform-origin: 50% 8%;
-  animation: cowbellRing 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: cowbellRing 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
 }
 .animate-cowbell-urgent {
   transform-origin: 50% 8%;
   animation: cowbellUrgent 0.42s ease-in-out infinite;
-}
-.animate-maibaum {
-  transform-origin: 50% 100%;
-  animation: maibaumSway 5.5s ease-in-out infinite;
+  will-change: transform;
 }
 .animate-scene-bloom {
-  animation: sceneBloom 0.62s cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+  animation: sceneBloom 0.56s cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  will-change: transform, opacity;
+}
+.animate-stage-swap {
+  animation: stageSwap 0.32s cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  will-change: transform, opacity;
 }
 
 /* Soft organic watercolor edge fade into #FFFDF8 card parchment */
@@ -170,52 +175,55 @@ h3, .font-display {
   background-size: 100% 100%, 42px 42px, 42px 42px, 42px 42px, 42px 42px;
 }
 
-/* Spring & physical micro-interaction keyframes */
+/* Spring & physical micro-interaction keyframes (GPU-composited transform + opacity only) */
 @keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  18% { transform: translateX(-7px) rotate(-0.4deg); }
-  36% { transform: translateX(6px) rotate(0.4deg); }
-  54% { transform: translateX(-4px); }
-  72% { transform: translateX(3px); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  18% { transform: translate3d(-6px, 0, 0); }
+  36% { transform: translate3d(5px, 0, 0); }
+  54% { transform: translate3d(-3.5px, 0, 0); }
+  74% { transform: translate3d(2px, 0, 0); }
 }
 
 @keyframes badgeReveal {
-  0% { transform: scale(0.58) rotate(-8deg) translateY(8px); opacity: 0; }
-  58% { transform: scale(1.1) rotate(2deg) translateY(-2px); opacity: 1; }
-  80% { transform: scale(0.97) rotate(-0.6deg) translateY(0); opacity: 1; }
-  100% { transform: scale(1) rotate(0deg) translateY(0); opacity: 1; }
+  0% { transform: translate3d(0, 8px, 0) scale(0.68) rotate(-6deg); opacity: 0; }
+  62% { transform: translate3d(0, -2px, 0) scale(1.07) rotate(1.5deg); opacity: 1; }
+  84% { transform: translate3d(0, 0, 0) scale(0.98) rotate(-0.4deg); opacity: 1; }
+  100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); opacity: 1; }
 }
 
 @keyframes cardEnter {
-  0% { transform: translateY(14px) scale(0.985); opacity: 0; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
+  0% { transform: translate3d(0, 12px, 0) scale(0.99); opacity: 0; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
 }
 
 @keyframes urgentPulse {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.09); }
+  50% { transform: scale(1.07); }
 }
 
 @keyframes floatGentle {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-3px); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -3px, 0); }
 }
 
 @keyframes pulseRing {
   0% { transform: scale(1); opacity: 0.85; }
-  100% { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.3); opacity: 0; }
 }
 
 .animate-shake {
-  animation: shake 0.36s cubic-bezier(0.2, 0, 0, 1);
+  animation: shake 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
 }
 
 .animate-badge-reveal {
-  animation: badgeReveal 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: badgeReveal 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  will-change: transform, opacity;
 }
 
 .animate-card-enter {
-  animation: cardEnter 0.36s cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+  animation: cardEnter 0.34s cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  will-change: transform, opacity;
 }
 
 .animate-urgent {
@@ -303,8 +311,8 @@ h3, .font-display {
   50% { transform: rotate(2deg); }
 }
 @keyframes poiSparkle {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 2px 5px rgba(22,44,66,0.38)); }
-  50% { transform: scale(1.05); filter: drop-shadow(0 0 8px rgba(255,216,107,0.9)); }
+  0%, 100% { transform: scale(1); opacity: 0.96; }
+  50% { transform: scale(1.06); opacity: 1; }
 }
 @keyframes mapCloudA {
   0%, 100% { transform: translateX(0px); }
@@ -404,8 +412,8 @@ h3, .font-display {
   .animate-cowbell,
   .animate-cowbell-ring,
   .animate-cowbell-urgent,
-  .animate-maibaum,
-  .animate-scene-bloom {
+  .animate-scene-bloom,
+  .animate-stage-swap {
     animation: none !important;
   }
   .btn-tactile:hover,

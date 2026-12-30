@@ -101,6 +101,12 @@ export default function BavariaRouteMap({
   const berannOverlayRef = useRef<L.ImageOverlay | null>(null);
   const baseRouteGroupRef = useRef<L.LayerGroup | null>(null);
   const dynamicProgressGroupRef = useRef<L.LayerGroup | null>(null);
+  const traveledBgRef = useRef<L.Polyline | null>(null);
+  const traveledDashRef = useRef<L.Polyline | null>(null);
+  const wayfinderMarkerRef = useRef<L.Marker | null>(null);
+  const checkpointMarkersRef = useRef<
+    Array<{ km: number; reached: boolean; marker: L.CircleMarker }>
+  >([]);
   const poiLayerGroupRef = useRef<L.LayerGroup | null>(null);
   const poiMarkersRef = useRef<Map<string, L.Marker>>(new Map());
   const renderedKmRef = useRef<number>(currentKm);
@@ -306,13 +312,85 @@ export default function BavariaRouteMap({
       lineJoin: "round",
       smoothFactor: 1,
     }).addTo(group);
+
+    // Initialize persistent progress layers once per route (zero DOM churn during 60fps glide!)
+    const dynGroup = dynamicProgressGroupRef.current;
+    if (!dynGroup) return;
+    dynGroup.clearLayers();
+
+    const startPos = interpolateRoutePosition(route, renderedKmRef.current);
+
+    traveledBgRef.current = L.polyline(
+      renderedKmRef.current > 0 ? startPos.traveledWaypoints : [],
+      {
+        color: "#B83B3B",
+        weight: 7.2,
+        opacity: 0.96,
+        lineCap: "round",
+        lineJoin: "round",
+        smoothFactor: 1,
+      }
+    ).addTo(dynGroup);
+
+    traveledDashRef.current = L.polyline(
+      renderedKmRef.current > 0 ? startPos.traveledWaypoints : [],
+      {
+        color: "#FFD86B",
+        weight: 3.1,
+        opacity: 0.98,
+        dashArray: "8 6",
+        className: "stigl-marching-trail",
+        lineCap: "round",
+        lineJoin: "round",
+        smoothFactor: 1,
+      }
+    ).addTo(dynGroup);
+
+    checkpointMarkersRef.current = route.checkpoints.map((cp) => {
+      const isReached = renderedKmRef.current >= cp.km;
+      const marker = L.circleMarker([cp.lat, cp.lon], {
+        radius: isReached ? 7 : 5.5,
+        color: "#FFFDF8",
+        weight: 2.2,
+        fillColor: isReached ? "#D4962A" : "#153B5E",
+        fillOpacity: 1,
+      }).addTo(dynGroup);
+
+      marker.bindPopup(
+        `<div style="min-width:170px">
+          <div style="font-weight:700;color:#153B5E;font-size:13px">${cp.name}</div>
+          <div style="color:#9A562E;font-size:11px;font-weight:600;margin-top:2px">${cp.region} · ${cp.km} km · ${cp.elevationM.toLocaleString("de-DE")} m</div>
+          <div style="color:#2D3F50;font-size:11.5px;margin-top:4px">${cp.note}</div>
+        </div>`
+      );
+      return { km: cp.km, reached: isReached, marker };
+    });
+
+    const wayfinderIcon = L.divIcon({
+      className: "",
+      html: `<div class="stigl-wayfinder">
+        <div class="stigl-wayfinder-ring"></div>
+        <div class="stigl-wayfinder-core">
+          <svg viewBox="0 0 24 24" width="15" height="15">
+            <polygon points="12,3 20,12 12,21 4,12" fill="#FFD86B" stroke="#153B5E" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="3" fill="#153B5E"/>
+          </svg>
+        </div>
+      </div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+    });
+
+    wayfinderMarkerRef.current = L.marker([startPos.lat, startPos.lon], {
+      icon: wayfinderIcon,
+      zIndexOffset: 1000,
+    }).addTo(dynGroup);
   }, [route]);
 
-  // Smooth physics-eased road gliding animation along the real Bavarian roads
+  // Smooth 60fps in-place road gliding animation (zero layer teardown/recreation!)
   useEffect(() => {
     const map = mapRef.current;
-    const group = dynamicProgressGroupRef.current;
-    if (!map || !group) return;
+    if (!map) return;
 
     const startKm = renderedKmRef.current;
     const endKm = currentKm;
@@ -320,84 +398,36 @@ export default function BavariaRouteMap({
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const drawProgressAt = (kmVal: number) => {
-      group.clearLayers();
+    const updateProgressInPlace = (kmVal: number) => {
       const { lat, lon, traveledWaypoints } = interpolateRoutePosition(
         route,
         kmVal
       );
 
-      if (kmVal > 0 && traveledWaypoints.length >= 2) {
-        // Berann crimson alpine trail ribbon (pops vividly over emerald woods & turquoise lakes)
-        L.polyline(traveledWaypoints, {
-          color: "#B83B3B",
-          weight: 7.2,
-          opacity: 0.96,
-          lineCap: "round",
-          lineJoin: "round",
-          smoothFactor: 1,
-        }).addTo(group);
+      const linePts = kmVal > 0 && traveledWaypoints.length >= 2 ? traveledWaypoints : [];
+      traveledBgRef.current?.setLatLngs(linePts);
+      traveledDashRef.current?.setLatLngs(linePts);
+      wayfinderMarkerRef.current?.setLatLng([lat, lon]);
 
-        // Glowing sunlit gold marching core
-        L.polyline(traveledWaypoints, {
-          color: "#FFD86B",
-          weight: 3.1,
-          opacity: 0.98,
-          dashArray: "8 6",
-          className: "stigl-marching-trail",
-          lineCap: "round",
-          lineJoin: "round",
-          smoothFactor: 1,
-        }).addTo(group);
+      for (const entry of checkpointMarkersRef.current) {
+        const shouldReach = kmVal >= entry.km;
+        if (shouldReach !== entry.reached) {
+          entry.reached = shouldReach;
+          entry.marker.setStyle({
+            radius: shouldReach ? 7 : 5.5,
+            fillColor: shouldReach ? "#D4962A" : "#153B5E",
+          });
+        }
       }
-
-      for (const cp of route.checkpoints) {
-        const isReached = kmVal >= cp.km;
-        const marker = L.circleMarker([cp.lat, cp.lon], {
-          radius: isReached ? 7 : 5.5,
-          color: "#FFFDF8",
-          weight: 2.2,
-          fillColor: isReached ? "#D4962A" : "#153B5E",
-          fillOpacity: 1,
-        }).addTo(group);
-
-        marker.bindPopup(
-          `<div style="min-width:170px">
-            <div style="font-weight:700;color:#153B5E;font-size:13px">${cp.name}</div>
-            <div style="color:#9A562E;font-size:11px;font-weight:600;margin-top:2px">${cp.region} · ${cp.km} km · ${cp.elevationM.toLocaleString("de-DE")} m</div>
-            <div style="color:#2D3F50;font-size:11.5px;margin-top:4px">${cp.note}</div>
-          </div>`
-        );
-      }
-
-      // Berann Alpine Compass Wayfinder Token
-      const wayfinderIcon = L.divIcon({
-        className: "",
-        html: `<div class="stigl-wayfinder">
-          <div class="stigl-wayfinder-ring"></div>
-          <div class="stigl-wayfinder-core">
-            <svg viewBox="0 0 24 24" width="15" height="15">
-              <polygon points="12,3 20,12 12,21 4,12" fill="#FFD86B" stroke="#153B5E" stroke-width="1.5"/>
-              <circle cx="12" cy="12" r="3" fill="#153B5E"/>
-            </svg>
-          </div>
-        </div>`,
-        iconSize: [30, 30],
-        iconAnchor: [15, 15],
-      });
-
-      L.marker([lat, lon], { icon: wayfinderIcon, zIndexOffset: 1000 }).addTo(
-        group
-      );
     };
 
-    if (reduced || Math.abs(endKm - startKm) < 1) {
+    if (reduced || Math.abs(endKm - startKm) < 0.5) {
       renderedKmRef.current = endKm;
-      drawProgressAt(endKm);
+      updateProgressInPlace(endKm);
       return;
     }
 
-    const duration = 820;
+    const duration = 780;
     const t0 = performance.now();
     let rafId = 0;
 
@@ -406,7 +436,7 @@ export default function BavariaRouteMap({
       const eased = 1 - Math.pow(1 - p, 3);
       const val = startKm + (endKm - startKm) * eased;
       renderedKmRef.current = val;
-      drawProgressAt(val);
+      updateProgressInPlace(val);
       if (p < 1) {
         rafId = window.requestAnimationFrame(tick);
       } else {

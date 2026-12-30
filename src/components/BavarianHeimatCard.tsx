@@ -242,14 +242,16 @@ export function CowbellTimer({
   relaxed,
   relaxedLabel,
   onBellClick,
-  bellRingKey = 0,
+  isRinging = false,
+  onRingEnd,
 }: {
   timeLeft: number;
   isUrgent: boolean;
   relaxed: boolean;
   relaxedLabel: string;
   onBellClick?: () => void;
-  bellRingKey?: number;
+  isRinging?: boolean;
+  onRingEnd?: () => void;
 }) {
   if (relaxed) {
     return (
@@ -267,13 +269,15 @@ export function CowbellTimer({
 
   return (
     <button
-      key={bellRingKey > 0 ? `ring-${bellRingKey}` : "idle"}
       type="button"
       onClick={onBellClick}
+      onAnimationEnd={() => {
+        if (isRinging) onRingEnd?.();
+      }}
       className={`relative w-16 h-18 shrink-0 flex flex-col items-center justify-start select-none cursor-pointer focus:outline-none hover:scale-105 transition-transform ${
         isUrgent
           ? "animate-cowbell-urgent"
-          : bellRingKey > 0
+          : isRinging
             ? "animate-cowbell-ring"
             : "animate-cowbell"
       }`}
@@ -436,7 +440,7 @@ export default function BavarianHeimatCard({
     <div className="relative">
       {/* Main Warm Cotton-Parchment Heimat Card */}
       <section
-        className={`relative rounded-2xl heimat-paper border-2 shadow-[0_10px_30px_rgba(21,59,94,0.08)] transition-all duration-300 overflow-visible ${
+        className={`relative rounded-2xl heimat-paper border-2 shadow-[0_10px_30px_rgba(21,59,94,0.08)] transition-[border-color,box-shadow] duration-300 ease-[cubic-bezier(0.05,0.7,0.1,1)] overflow-visible ${
           boostArmed
             ? "border-[#D4962A] ring-4 ring-[#FFD86B]/40"
             : "border-[#C8B99D]"
