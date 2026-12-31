@@ -937,7 +937,7 @@ export default function StiglGame() {
                   <img
                     src={assetPath("/art/ui/flowers-cluster.webp")}
                     alt=""
-                    className="w-full h-auto drop-shadow-md animate-flower-breeze"
+                    className="w-full h-auto drop-shadow-md"
                   />
                 </div>
               </div>
@@ -1450,7 +1450,7 @@ export default function StiglGame() {
                 <img
                   src={assetPath("/art/ui/flowers-cluster.webp")}
                   alt=""
-                  className="w-full h-auto drop-shadow-md animate-flower-breeze"
+                  className="w-full h-auto drop-shadow-md"
                 />
               </div>
               <div className="relative z-10 space-y-5">

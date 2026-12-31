@@ -81,8 +81,8 @@ export function LueftlCorner({
       {/* Spruce leaves */}
       <path d="M26 26 Q38 30 43 41 Q31 38 26 26 Z" fill="#2C6B43" />
       <path d="M28 24 Q42 20 50 26 Q38 29 28 24 Z" fill="#4E8A44" />
-      {/* Painted White Edelweiss blossom in the corner (gently breathing in the alpine air) */}
-      <g className="animate-edelweiss-breathe">
+      {/* Painted White Edelweiss blossom in the corner */}
+      <g>
         <g transform="translate(26 26)">
           {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
             <ellipse
@@ -166,7 +166,7 @@ function CartoucheEndFlourish({ flipX = false }: { flipX?: boolean }) {
       <ellipse cx="14" cy="24" rx="2.8" ry="4.5" fill="#FFFDF8" stroke="#9B917E" strokeWidth="0.7" transform="rotate(-24 14 24)" />
       <ellipse cx="14" cy="60" rx="2.8" ry="4.5" fill="#FFFDF8" stroke="#9B917E" strokeWidth="0.7" transform="rotate(24 14 60)" />
       {/* Center Painted Edelweiss Blossom */}
-      <g className="animate-edelweiss-breathe" style={{ transformOrigin: "15px 42px" }}>
+      <g>
         <g transform="translate(15 42)">
           {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
             <ellipse
@@ -408,7 +408,7 @@ export function CountrysideVignette({
           src={assetPath(src)}
           alt={alt}
           aria-hidden={!alt}
-          className={`w-full h-auto ${maxHeightClass} object-contain object-bottom block mx-auto watercolor-vignette-mask animate-meadow-breeze`}
+          className={`w-full h-auto ${maxHeightClass} object-contain object-bottom block mx-auto watercolor-vignette-mask`}
         />
         <div
           aria-hidden="true"
@@ -485,7 +485,7 @@ export default function BavarianHeimatCard({
           />
         )}
 
-        {/* Blooming Bavarian Red Geraniums, Edelweiss & Gentian Cluster swaying softly in the alpine breeze */}
+        {/* Grounded Bavarian Red Geraniums, Edelweiss & Gentian Cluster */}
         {showFlowers && (
           <div
             aria-hidden="true"
@@ -494,7 +494,7 @@ export default function BavarianHeimatCard({
             <img
               src={assetPath("/art/ui/flowers-cluster.webp")}
               alt=""
-              className="w-full h-auto drop-shadow-md animate-flower-breeze"
+              className="w-full h-auto drop-shadow-md"
             />
           </div>
         )}
