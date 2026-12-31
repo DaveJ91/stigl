@@ -81,7 +81,7 @@ export const QUESTION_TRANSLATIONS_EN: Record<
     funFactEn: "The Isar rises in Tirol's Karwendel mountains, flows 292 km through Bad Tölz and München, and joins the Donau near Deggendorf.",
   },
   "d2-q7": {
-    promptEn: "Name a well-known company headquartered in München, Oberbayern, or Augsburg",
+    promptEn: "Name a well-known company headquartered in München, Oberbayern, Augsburg, or the Allgäu",
     funFactEn: "BMW's iconic four-cylinder headquarters in München opened in 1973 and has been a protected architectural landmark since 1999.",
   },
   // Day 3
@@ -168,7 +168,7 @@ export const QUESTION_TRANSLATIONS_EN: Record<
     funFactEn: "Rosi Mittermaier from Reit im Winkl became “Gold-Rosi” after winning two golds and a silver at the 1976 Innsbruck Winter Olympics.",
   },
   "d5-q7": {
-    promptEn: "Name an Autobahn running through München, Oberbayern, or the Allgäu",
+    promptEn: "Name an Autobahn or major federal highway (B-road) through München, Oberbayern, or the Allgäu",
     funFactEn: "The A8 toward Salzburg was laid out in the 1930s as the first “Alpine Autobahn” — and its Irschenberg climb is legendary for holiday jams.",
   },
   // Day 6
@@ -235,7 +235,7 @@ export const QUESTION_TRANSLATIONS_EN: Record<
     funFactEn: "“Pfaffenwinkel” (“Priests' Corner”) earned its name from the extraordinary density of baroque monasteries between the Lech and Loisach rivers.",
   },
   "d8-q2": {
-    promptEn: "Name a München university, college, or research institute",
+    promptEn: "Name a university, college, or research institute in München, Oberbayern, or Augsburg",
     funFactEn: "München is the only city in Germany home to two Universities of Excellence: LMU and TUM.",
   },
   "d8-q3": {
@@ -264,7 +264,7 @@ export const QUESTION_TRANSLATIONS_EN: Record<
     funFactEn: "Around 250 people live on Chiemsee's car-free Fraueninsel island.",
   },
   "d9-q2": {
-    promptEn: "Name an island in a Bavarian lake",
+    promptEn: "Name an island in a Bavarian lake (including Bodensee)",
     funFactEn: "Roseninsel (Rose Island) is Starnberger See's only island — where King Ludwig II often met Empress Sisi.",
   },
   "d9-q3": {
@@ -392,7 +392,7 @@ export const QUESTION_TRANSLATIONS_EN: Record<
     funFactEn: "The Teufelsrad (“Devil's Wheel”) has been spinning laughing Oktoberfest guests off its wooden turntable since 1910.",
   },
   "d13-q5": {
-    promptEn: "Name an official public holiday in Bayern (or Augsburg specifically)",
+    promptEn: "Name an official public holiday or traditional Bavarian festive day (including Augsburg)",
     funFactEn: "Thanks to the Augsburger Hohes Friedensfest on August 8, Augsburg enjoys 14 public holidays a year — the most of any German city.",
   },
   "d13-q6": {

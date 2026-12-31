@@ -410,6 +410,19 @@ h3, .font-display {
   background: #fffdf8;
 }
 
+/* Keep Leaflet attribution compact on mobile so it never crowds the scale bar */
+@media (max-width: 639px) {
+  .leaflet-control-attribution {
+    font-size: 9px !important;
+    line-height: 1.25 !important;
+    max-width: 64vw !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    padding: 1px 5px !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shake,
   .animate-badge-reveal,

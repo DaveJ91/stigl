@@ -32,8 +32,8 @@ export function LueftlCorner({
   const sy = flipY ? -1 : 1;
   const sizeClass =
     size === "sm"
-      ? "w-10 h-10 sm:w-12 sm:h-12"
-      : "w-14 h-14 sm:w-18 sm:h-18";
+      ? "w-9 h-9 sm:w-12 sm:h-12"
+      : "w-11 h-11 sm:w-18 sm:h-18";
 
   return (
     <svg
@@ -209,7 +209,7 @@ export function LueftlInputBar({
       <CartoucheEndFlourish />
 
       <div className="lueftl-cartouche-bar flex-1 min-w-0">
-        <div className="lueftl-cartouche-inner flex items-center gap-2 pl-4 sm:pl-6 pr-1.5 py-1.5">
+        <div className="lueftl-cartouche-inner flex items-center gap-1.5 sm:gap-2 pl-3.5 sm:pl-6 pr-1 sm:pr-1.5 py-1 sm:py-1.5">
           <input
             ref={inputRef}
             type="text"
@@ -219,14 +219,14 @@ export function LueftlInputBar({
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
-            className="flex-1 min-w-0 bg-transparent py-2 sm:py-2.5 font-serif-display text-lg sm:text-xl font-semibold text-[#153B5E] placeholder:text-[#988F80] placeholder:font-normal focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent py-2 sm:py-2.5 font-serif-display text-base sm:text-xl font-semibold text-[#153B5E] placeholder:text-[#988F80] placeholder:font-normal focus:outline-none"
           />
           <button
             type="submit"
-            className="group/btn lueftl-submit-btn px-4 sm:px-6 py-2.5 sm:py-3 rounded-full font-serif-display font-bold text-sm sm:text-base inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="group/btn lueftl-submit-btn px-3 sm:px-6 py-2 sm:py-3 rounded-full font-serif-display font-bold text-sm sm:text-base inline-flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0"
           >
             <span>{submitLabel}</span>
-            <ArrowRight className="h-4 w-4 text-[#F3D283] transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+            <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#F3D283] transition-transform duration-200 group-hover/btn:translate-x-0.5" />
           </button>
         </div>
       </div>
@@ -278,7 +278,7 @@ export function CowbellTimer({
       onAnimationEnd={() => {
         if (isRinging) onRingEnd?.();
       }}
-      className={`relative w-16 h-18 shrink-0 flex flex-col items-center justify-start select-none cursor-pointer focus:outline-none hover:scale-105 transition-transform ${
+      className={`relative w-13 h-15 sm:w-16 sm:h-18 shrink-0 flex flex-col items-center justify-start select-none cursor-pointer focus:outline-none hover:scale-105 transition-transform ${
         isUrgent
           ? "animate-cowbell-urgent"
           : isRinging
@@ -371,7 +371,7 @@ export function CowbellTimer({
         />
       </svg>
       <span
-        className={`absolute top-[29px] font-mono-num text-sm font-extrabold tracking-tight ${
+        className={`absolute top-[23px] sm:top-[29px] font-mono-num text-xs sm:text-sm font-extrabold tracking-tight ${
           isUrgent ? "text-white drop-shadow-xs" : "text-[#2D1A06]"
         }`}
       >
@@ -420,7 +420,7 @@ export function CountrysideVignette({
         />
       </div>
       {caption && (
-        <div className="text-right pr-2 sm:pr-4 -mt-1">
+        <div className="text-center sm:text-right sm:pr-4 mt-1 sm:-mt-1">
           <span className="font-serif-display italic text-[11px] tracking-wide text-[#8C7E68]/90">
             ✦ {caption}
           </span>
@@ -470,7 +470,7 @@ export default function BavarianHeimatCard({
         </div>
 
         {/* Generous, Airy Inner Content Area */}
-        <div className="relative z-20 px-7 sm:px-12 pt-7 sm:pt-9 pb-4 sm:pb-5">
+        <div className="relative z-20 px-4 sm:px-12 pt-6 sm:pt-9 pb-3 sm:pb-5">
           {children}
         </div>
 
@@ -480,8 +480,8 @@ export default function BavarianHeimatCard({
             src={meadowSrc}
             alt={meadowAlt}
             caption={meadowCaption}
-            className="-mt-1 sm:-mt-3 pb-6 sm:pb-8"
-            maxHeightClass="max-h-[215px] sm:max-h-[275px]"
+            className="-mt-1 sm:-mt-3 pb-14 sm:pb-8"
+            maxHeightClass="max-h-[195px] sm:max-h-[275px]"
           />
         )}
 
@@ -489,7 +489,7 @@ export default function BavarianHeimatCard({
         {showFlowers && (
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none absolute -bottom-5 left-1/2 -translate-x-1/2 z-30 w-40 sm:w-52"
+            className="pointer-events-none select-none absolute -bottom-3.5 sm:-bottom-5 left-1/2 -translate-x-1/2 z-30 w-30 sm:w-52"
           >
             <img
               src={assetPath("/art/ui/flowers-cluster.webp")}

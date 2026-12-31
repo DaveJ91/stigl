@@ -124,7 +124,7 @@ const DE: UiStrings = {
   kmToNext: (km, name) => `Noch ${km} km bis ${name}`,
   summitReached: "Gipfelziel erreicht!",
   relaxedPill: "Gemütlich",
-  inputPlaceholder: "Seltene Antwort eintippen…",
+  inputPlaceholder: "Antwort eintippen…",
   submit: "Prüfen",
   wrongGuess: (g) => `„${g}“ zählt leider nicht — kostet nix, probier weiter!`,
   freeRetryHint: "Erster Treffer loggt ein · Fehlversuche kosten nix!",

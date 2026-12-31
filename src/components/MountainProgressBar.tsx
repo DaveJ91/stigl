@@ -80,7 +80,7 @@ export default function MountainProgressBar({
         />
       </svg>
 
-      <div className="relative z-20 px-7 sm:px-11 py-4 sm:py-5 space-y-4">
+      <div className="relative z-20 px-4 sm:px-11 py-4 sm:py-5 space-y-3.5 sm:space-y-4">
         {/* Top Row: Painted Distance Cartouche Pill + Combo + Daily Quest */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 flex-wrap">
@@ -202,19 +202,19 @@ export default function MountainProgressBar({
         </div>
 
         {/* Bottom Whispered Trail Progress Line */}
-        <div className="flex items-center justify-between gap-3 pt-1 border-t border-[#EAE1CE]/80 text-[11px]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3 pt-1.5 border-t border-[#EAE1CE]/80 text-[11px]">
           <div className="flex items-center gap-2 text-[#5D6B78]">
             <span className="font-mono-num font-semibold text-[#153B5E]">
               {kmPct}%
             </span>
-            <div className="w-24 sm:w-36 h-1.5 rounded-full bg-[#EFE7D5] overflow-hidden">
+            <div className="flex-1 sm:flex-none sm:w-36 h-1.5 rounded-full bg-[#EFE7D5] overflow-hidden">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-[#2C6B43] via-[#2B74A8] to-[#D4962A] transition-[width] duration-500 ease-[cubic-bezier(0.05,0.7,0.1,1)]"
                 style={{ width: `${kmPct}%` }}
               />
             </div>
           </div>
-          <span className="font-serif-display italic text-[#7C6F5B] truncate">
+          <span className="font-serif-display italic text-[#7C6F5B] sm:truncate">
             ✦ {nextCheckpointText}
           </span>
         </div>
